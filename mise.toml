@@ -1,0 +1,73 @@
+[tools]
+age = "latest"
+fnox = "latest"
+python = "3.12"
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+PROJECT_NAME = "{{ config_root | basename }}"
+
+[tasks."uv:reqs"]
+description = "Install dependencies from requirements file"
+alias = "uvr"
+run = "uv pip install -r requirements.txt"
+
+[tasks."uv:freeze"]
+description = "Create requirements.txt from currently installed modules"
+alias = "uvf"
+run = "uv pip freeze > requirements.txt"
+
+[tasks."uv:install"]
+description = "Install pip packages"
+alias = "uvi"
+run = "uv pip install"
+
+[tasks."jj:status"]
+description = "Show working copy status (like 'git status')"
+alias = "jjs"
+run = "jj status"
+
+[tasks."jj:log"]
+description = "Show commit history (like 'git log')"
+alias = "jjl"
+run = "jj log"
+
+[tasks."jj:diff"]
+description = "Show changes in working copy (like 'git diff')"
+alias = "jjd"
+run = "jj diff"
+
+[tasks."jj:show"]
+description = "Show changes in current revision (like 'git show')"
+alias = "jjsh"
+run = "jj show"
+
+[tasks."jj:new"]
+description = "Create a new change and start working on it (like starting a new commit)"
+alias = "jjn"
+run = "jj new"
+
+[tasks."jj:describe"]
+description = "Edit description of current change (like 'git commit -m')"
+alias = "jjdesc"
+run = "jj describe"
+
+[tasks."jj:squash"]
+description = "Squash current change into parent (like 'git commit --amend')"
+alias = "jjsq"
+run = "jj squash"
+
+[tasks."jj:undo"]
+description = "Undo the last operation (like 'git reset' but safer)"
+alias = "jju"
+run = "jj undo"
+
+[tasks."jj:abandon"]
+description = "Abandon current change, keeping files (like 'git reset --soft')"
+alias = "jja"
+run = "jj abandon"
+
+[tasks."jj:restore"]
+description = "Restore files from a revision (like 'git checkout -- <file>')"
+alias = "jjr"
+run = "jj restore"
