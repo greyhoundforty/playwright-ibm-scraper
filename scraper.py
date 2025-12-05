@@ -248,23 +248,33 @@ class IBMCloudPricingScraper:
         data = await page.evaluate("""
             () => {
                 const profiles = [];
+                const debugInfo = { tablesFound: 0, rowsPerTable: [], totalRowsProcessed: 0 };
 
                 // Find the main table body with pricing data
                 const tables = document.querySelectorAll('table, [role="table"]');
+                debugInfo.tablesFound = tables.length;
+                console.log(`Found ${tables.length} tables`);
 
-                for (let table of tables) {
+                tables.forEach((table, tableIdx) => {
                     // Look for rows (tr or divs with role="row")
                     const rows = table.querySelectorAll('tbody tr, [role="rowgroup"] [role="row"]');
+                    debugInfo.rowsPerTable.push(rows.length);
+                    console.log(`Table ${tableIdx}: Found ${rows.length} rows`);
 
-                    rows.forEach(row => {
+                    rows.forEach((row, rowIdx) => {
                         try {
+                            debugInfo.totalRowsProcessed++;
                             // Get all cells in the row
                             const cells = row.querySelectorAll('td, [role="cell"]');
 
-                            if (cells.length === 0) return;
+                            if (cells.length === 0) {
+                                console.log(`Row ${rowIdx}: No cells found`);
+                                return;
+                            }
 
                             // Extract text from each cell
                             const cellTexts = Array.from(cells).map(cell => cell.textContent?.trim() || '');
+                            console.log(`Row ${rowIdx}: Found ${cells.length} cells:`, cellTexts.slice(0, 3));
 
                             // Try to identify which cell contains what data
                             // Usually: [Profile Name, Family, vCPU, RAM, Storage, Price, ...]
@@ -306,25 +316,41 @@ class IBMCloudPricingScraper:
                                 }
                             });
 
-                            // Only add if we found at least a name
-                            if (profile.name && profile.name.length > 0) {
+                            // Only add if we found at least a name and it's not a header row
+                            // Skip rows where name is "Profile" or similar header text
+                            if (profile.name &&
+                                profile.name.length > 0 &&
+                                !profile.name.match(/^(Profile|Name|Server)$/i)) {
                                 profiles.push(profile);
+                                console.log(`Added profile: ${profile.name}`);
+                            } else {
+                                console.log(`Skipped row - name: "${profile.name}"`);
                             }
                         } catch (e) {
                             console.error('Error extracting profile:', e);
                         }
                     });
+                });
 
-                    // If we found data in this table, stop looking
-                    if (profiles.length > 0) break;
-                }
+                console.log('Extraction complete:', {
+                    profilesExtracted: profiles.length,
+                    ...debugInfo
+                });
 
-                return profiles;
+                return { profiles, debugInfo };
             }
         """)
 
-        logger.info(f"Extracted {len(data)} profiles from page")
-        return data
+        profiles = data.get('profiles', [])
+        debug_info = data.get('debugInfo', {})
+
+        logger.info(f"Extraction debug info: {debug_info}")
+        logger.info(f"Extracted {len(profiles)} profiles from page")
+
+        if len(profiles) == 0:
+            logger.warning("No profiles extracted! Check screenshots and debug info above.")
+
+        return profiles
 
     async def _has_next_page(self, page: Page) -> bool:
         """Check if there's a next page available."""
@@ -332,15 +358,17 @@ class IBMCloudPricingScraper:
         await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
         await asyncio.sleep(1)
 
-        # Try to find the pagination info and check current page vs total pages
+        # Try to find the pagination info and check current/total items or pages
         try:
-            # Look for text like "1-12 of 2 pages"
+            # Look for text like "1-100 of 194 items" or "Page 1 of 2"
             pagination_text = await page.evaluate("""
                 () => {
                     const elements = Array.from(document.querySelectorAll('*'));
                     for (let el of elements) {
                         const text = el.textContent || '';
-                        if (text.match(/\\d+\\s*of\\s*\\d+\\s*pages?/i)) {
+                        // Look for "X-Y of Z items" or "X of Y pages" patterns
+                        if (text.match(/\\d+[-–]\\d+\\s*of\\s*\\d+\\s*items?/i) ||
+                            text.match(/page\\s*\\d+\\s*of\\s*\\d+/i)) {
                             return text.trim();
                         }
                     }
@@ -350,13 +378,22 @@ class IBMCloudPricingScraper:
 
             if pagination_text:
                 logger.info(f"Pagination info: {pagination_text}")
-                # Parse current page and total pages
-                # Example: "1-12 of 2 pages" -> we're on page 1 of 2
-                import re
-                match = re.search(r'(\d+)\s*of\s*(\d+)\s*pages?', pagination_text, re.IGNORECASE)
-                if match:
-                    current_page = int(match.group(1))
-                    total_pages = int(match.group(2))
+
+                # Try to parse "1-100 of 194 items" format
+                items_match = re.search(r'(\d+)[-–](\d+)\\s*of\\s*(\d+)\\s*items?', pagination_text, re.IGNORECASE)
+                if items_match:
+                    start_item = int(items_match.group(1))
+                    end_item = int(items_match.group(2))
+                    total_items = int(items_match.group(3))
+                    has_next = end_item < total_items
+                    logger.info(f"Items {start_item}-{end_item} of {total_items}, has_next={has_next}")
+                    return has_next
+
+                # Try to parse "Page 1 of 2" format
+                page_match = re.search(r'page\\s*(\\d+)\\s*of\\s*(\\d+)', pagination_text, re.IGNORECASE)
+                if page_match:
+                    current_page = int(page_match.group(1))
+                    total_pages = int(page_match.group(2))
                     has_next = current_page < total_pages
                     logger.info(f"Page {current_page} of {total_pages}, has_next={has_next}")
                     return has_next

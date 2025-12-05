@@ -1,5 +1,57 @@
 # Development Notes
 
+## 2025-12-05 - Fixed Data Extraction and Pagination Bugs
+
+### Problem
+User reported scraper only extracted one row (boot volume pricing) and failed to navigate to page 2, despite screenshot showing page 1 correctly.
+
+### Root Causes
+
+**Bug 1: Pagination Parsing Error (lines 355-420)**
+- Old regex matched "12 of 2" from pagination text "1-12 of 2 pages"
+- Incorrectly set `current_page = 12, total_pages = 2`
+- Since `12 < 2 = False`, scraper thought there was no next page
+- Stopped after page 1
+
+**Bug 2: Data Extraction Issues (lines 237-353)**
+- Early break when finding first table with data
+- No debugging to see what tables/rows were found
+- Header rows not explicitly filtered out
+- Difficult to diagnose extraction problems
+
+### Solutions
+
+**Fix 1: Pagination Parsing**
+- Changed to parse "1-100 of 194 items" format (more common in IBM Cloud)
+- Extracts: `start_item (1)`, `end_item (100)`, `total_items (194)`
+- Calculates: `has_next = end_item < total_items` (100 < 194 = True ✓)
+- Fallback: "Page 1 of 2" format still supported
+- Uses `[-–]` pattern to handle different dash characters
+
+**Fix 2: Data Extraction Debugging**
+- Added extensive console logging:
+  - Tables found on page
+  - Rows per table
+  - Cells per row (first 3 shown)
+  - Profile names as they're added/skipped
+- Returns debug info: `{ tablesFound, rowsPerTable, totalRowsProcessed }`
+- Removed early break - now processes ALL tables
+- Explicitly filters header rows (skips "Profile", "Name", "Server")
+- Logs warning if no profiles extracted
+
+### Changes Summary
+- `scraper.py:237-353`: Enhanced `_extract_page_data()` with debugging and improved filtering
+- `scraper.py:355-420`: Fixed `_has_next_page()` to properly parse items format
+
+### Testing
+User should run scraper and check logs for:
+- Debug info showing tables/rows found
+- Pagination parsing showing correct item ranges
+- Multiple pages being processed
+- All profiles extracted to Excel
+
+---
+
 ## 2025-12-05 - Added Jujutsu (jj) VCS Tasks
 
 ### Changes
