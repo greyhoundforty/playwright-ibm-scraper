@@ -1,5 +1,111 @@
 # Development Notes
 
+## 2025-12-05 - Added Multi-Sheet Excel Export
+
+### Overview
+Enhanced scraper to separate pricing data into three distinct Excel sheets: Profile Family, Additional Charges, and Storage (Boot Volume).
+
+### Problem
+User requested separation of scraped data into different categories:
+1. **Profile Family**: Main server profile pricing (cx2-2x4, bx2-4x16, etc.)
+2. **Additional Charges**: Extra charges and fees
+3. **Storage**: Boot volume and storage options
+
+Previously, all items were mixed together in a single sheet, making analysis difficult.
+
+### Solution
+
+#### 1. Updated Data Extraction (lines 255-464)
+**Section Detection:**
+- Scans page for section headers: "Profile family", "Additional charges", "Boot volume"
+- Checks previous siblings and parent elements of each table
+- Categorizes tables based on nearby headers
+
+**Smart Categorization:**
+- Each table row assigned to: `profiles`, `additional`, or `storage`
+- Added `description` field for longer text (useful for additional charges)
+- Returns dictionary: `{ profiles: [], additional: [], storage: [] }`
+
+**Debug Logging:**
+- Logs sections found on page
+- Shows which section each table belongs to
+- Tracks items added to each category
+
+#### 2. Updated scrape() Method (lines 62-161)
+**Changed return type:**
+- Old: `List[Dict[str, Any]]` (flat list)
+- New: `Dict[str, List[Dict[str, Any]]]` (categorized dictionary)
+
+**Updated pagination:**
+- Extends three separate lists: `all_profiles`, `all_additional`, `all_storage`
+- Logs counts for each category per page
+- Returns complete categorized dataset
+
+#### 3. Updated save_to_excel() Function (lines 573-671)
+**Multi-sheet creation:**
+- Sheet 1: "Profile Family" - name, family, vcpu, ram, storage, hourly_cost
+- Sheet 2: "Additional Charges" - name, description, hourly_cost
+- Sheet 3: "Storage" - name, storage, description, hourly_cost
+
+**Column ordering:**
+- Each sheet has optimized column order for its data type
+- Excludes `raw_data` column (debug info)
+- All sheets include `last_updated` timestamp
+
+**Consistent formatting:**
+- IBM Blue headers (#366092) on all sheets
+- Frozen header rows for scrolling
+- Auto-adjusted column widths (max 50 chars)
+- Center-aligned headers
+
+#### 4. Updated Helper Functions
+**main() function (lines 674-719):**
+- Calculates total items across all three categories
+- Updated success logging
+
+**scrape_all_regions() function (lines 722-774):**
+- Updated to handle new dictionary return type
+- Logs total items per region
+- Proper empty data structure on failure
+
+### Changes Summary
+- `scraper.py:62-161`: Modified `scrape()` to return categorized dictionary
+- `scraper.py:255-464`: Rewrote `_extract_page_data()` with section detection
+- `scraper.py:573-671`: Rewrote `save_to_excel()` to create three sheets
+- `scraper.py:674-719`: Updated `main()` for new data structure
+- `scraper.py:722-774`: Updated `scrape_all_regions()` for new data structure
+
+### Excel Output Format
+
+**Sheet 1: Profile Family**
+```
+name | family | vcpu | ram | storage | hourly_cost | last_updated
+cx2-2x4 | Balanced | 2 | 4 GB | 100 GB | $0.053 | 2025-12-05 17:30:00
+```
+
+**Sheet 2: Additional Charges**
+```
+name | description | hourly_cost | last_updated
+Monitoring | Cloud monitoring service | $0.01 | 2025-12-05 17:30:00
+```
+
+**Sheet 3: Storage**
+```
+name | storage | description | hourly_cost | last_updated
+Boot Volume | 100 GB | SAN storage | $0.002 | 2025-12-05 17:30:00
+```
+
+### Testing
+Run scraper and verify:
+- Three sheets created in Excel file
+- Profile data in "Profile Family" sheet
+- Additional charges in "Additional Charges" sheet
+- Boot volume items in "Storage" sheet
+- All sheets have IBM Blue headers and proper formatting
+- Debug logs show sections detected and items categorized correctly
+
+---
+
 ## 2025-12-05 - Fixed Data Extraction and Pagination Bugs
 
 ### Problem

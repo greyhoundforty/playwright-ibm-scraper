@@ -59,12 +59,15 @@ class IBMCloudPricingScraper:
         self.screenshot_dir = Path(screenshot_dir)
         self.screenshot_dir.mkdir(exist_ok=True)
 
-    async def scrape(self) -> List[Dict[str, Any]]:
+    async def scrape(self) -> Dict[str, List[Dict[str, Any]]]:
         """
         Scrape pricing data from IBM Cloud.
 
         Returns:
-            List of dictionaries containing profile data
+            Dictionary with three keys:
+            - 'profiles': Profile family pricing data
+            - 'additional': Additional charges data
+            - 'storage': Boot volume/storage data
         """
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=self.headless)
@@ -100,7 +103,9 @@ class IBMCloudPricingScraper:
                 await self._set_items_per_page(page, 100)
 
                 # Scrape all pages
-                all_data = []
+                all_profiles = []
+                all_additional = []
+                all_storage = []
                 page_num = 1
 
                 while True:
@@ -116,8 +121,15 @@ class IBMCloudPricingScraper:
 
                     # Extract data from current page
                     page_data = await self._extract_page_data(page)
-                    all_data.extend(page_data)
-                    logger.info(f"Extracted {len(page_data)} profiles from page {page_num}")
+
+                    # Categorize data
+                    all_profiles.extend(page_data.get('profiles', []))
+                    all_additional.extend(page_data.get('additional', []))
+                    all_storage.extend(page_data.get('storage', []))
+
+                    logger.info(f"Extracted {len(page_data.get('profiles', []))} profiles, "
+                               f"{len(page_data.get('additional', []))} additional charges, "
+                               f"{len(page_data.get('storage', []))} storage items from page {page_num}")
 
                     # Check if there's a next page
                     has_next = await self._has_next_page(page)
@@ -129,8 +141,14 @@ class IBMCloudPricingScraper:
                     page_num += 1
                     await asyncio.sleep(2)
 
-                logger.info(f"Total profiles scraped: {len(all_data)}")
-                return all_data
+                logger.info(f"Total scraped - Profiles: {len(all_profiles)}, "
+                           f"Additional: {len(all_additional)}, Storage: {len(all_storage)}")
+
+                return {
+                    'profiles': all_profiles,
+                    'additional': all_additional,
+                    'storage': all_storage
+                }
 
             except Exception as e:
                 logger.error(f"Error during scraping: {e}", exc_info=True)
@@ -234,32 +252,108 @@ class IBMCloudPricingScraper:
             logger.error(f"Could not set items per page to {count}: {e}")
             raise
 
-    async def _extract_page_data(self, page: Page) -> List[Dict[str, Any]]:
+    async def _extract_page_data(self, page: Page) -> Dict[str, List[Dict[str, Any]]]:
         """
         Extract pricing and specification data from the current page.
 
         Returns:
-            List of dictionaries with profile data
+            Dictionary with three lists:
+            - 'profiles': Profile family pricing data
+            - 'additional': Additional charges data
+            - 'storage': Boot volume/storage data
         """
-        # Scroll to top to ensure we see all rows
+        # Scroll to top to ensure we see all sections
         await page.evaluate("window.scrollTo(0, 0)")
         await asyncio.sleep(1)
 
         data = await page.evaluate("""
             () => {
                 const profiles = [];
-                const debugInfo = { tablesFound: 0, rowsPerTable: [], totalRowsProcessed: 0 };
+                const additional = [];
+                const storage = [];
+                const debugInfo = { sectionsFound: [], tablesFound: 0, rowsPerTable: [], totalRowsProcessed: 0 };
 
-                // Find the main table body with pricing data
+                // Find all sections/tables on the page
+                const allElements = document.querySelectorAll('*');
+                let currentSection = 'unknown';
+
+                // First pass: identify section headers
+                allElements.forEach(el => {
+                    const text = el.textContent?.trim() || '';
+
+                    // Look for section headers
+                    if (el.tagName.match(/H[1-6]/i) || el.getAttribute('role') === 'heading') {
+                        if (text.match(/Profile.*family/i)) {
+                            currentSection = 'profiles';
+                            debugInfo.sectionsFound.push('Profile family');
+                            console.log('Found Profile family section');
+                        } else if (text.match(/Additional.*charges/i)) {
+                            currentSection = 'additional';
+                            debugInfo.sectionsFound.push('Additional charges');
+                            console.log('Found Additional charges section');
+                        } else if (text.match(/Boot.*volume|Storage/i)) {
+                            currentSection = 'storage';
+                            debugInfo.sectionsFound.push('Storage/Boot volume');
+                            console.log('Found Storage/Boot volume section');
+                        }
+                    }
+                });
+
+                // Second pass: extract data from tables
                 const tables = document.querySelectorAll('table, [role="table"]');
                 debugInfo.tablesFound = tables.length;
                 console.log(`Found ${tables.length} tables`);
 
                 tables.forEach((table, tableIdx) => {
+                    // Try to determine which section this table belongs to
+                    // Look for nearby headers or section indicators
+                    let tableSection = 'profiles'; // default to profiles
+
+                    // Check previous siblings for section headers
+                    let prevElement = table.previousElementSibling;
+                    let checksRemaining = 10; // Check up to 10 previous siblings
+
+                    while (prevElement && checksRemaining > 0) {
+                        const text = prevElement.textContent?.trim() || '';
+                        if (text.match(/Profile.*family/i)) {
+                            tableSection = 'profiles';
+                            break;
+                        } else if (text.match(/Additional.*charges/i)) {
+                            tableSection = 'additional';
+                            break;
+                        } else if (text.match(/Boot.*volume|Storage/i)) {
+                            tableSection = 'storage';
+                            break;
+                        }
+                        prevElement = prevElement.previousElementSibling;
+                        checksRemaining--;
+                    }
+
+                    // Also check parent elements
+                    let parent = table.parentElement;
+                    checksRemaining = 5;
+                    while (parent && checksRemaining > 0) {
+                        const text = parent.textContent?.substring(0, 200) || '';
+                        if (text.match(/Profile.*family/i) && !text.match(/Additional.*charges|Boot.*volume/i)) {
+                            tableSection = 'profiles';
+                            break;
+                        } else if (text.match(/Additional.*charges/i)) {
+                            tableSection = 'additional';
+                            break;
+                        } else if (text.match(/Boot.*volume|Storage/i)) {
+                            tableSection = 'storage';
+                            break;
+                        }
+                        parent = parent.parentElement;
+                        checksRemaining--;
+                    }
+
+                    console.log(`Table ${tableIdx}: Categorized as "${tableSection}"`);
+
                     // Look for rows (tr or divs with role="row")
                     const rows = table.querySelectorAll('tbody tr, [role="rowgroup"] [role="row"]');
-                    debugInfo.rowsPerTable.push(rows.length);
-                    console.log(`Table ${tableIdx}: Found ${rows.length} rows`);
+                    debugInfo.rowsPerTable.push({ section: tableSection, rows: rows.length });
+                    console.log(`Table ${tableIdx} (${tableSection}): Found ${rows.length} rows`);
 
                     rows.forEach((row, rowIdx) => {
                         try {
@@ -268,89 +362,106 @@ class IBMCloudPricingScraper:
                             const cells = row.querySelectorAll('td, [role="cell"]');
 
                             if (cells.length === 0) {
-                                console.log(`Row ${rowIdx}: No cells found`);
                                 return;
                             }
 
                             // Extract text from each cell
                             const cellTexts = Array.from(cells).map(cell => cell.textContent?.trim() || '');
-                            console.log(`Row ${rowIdx}: Found ${cells.length} cells:`, cellTexts.slice(0, 3));
 
                             // Try to identify which cell contains what data
-                            // Usually: [Profile Name, Family, vCPU, RAM, Storage, Price, ...]
-                            const profile = {
+                            const item = {
                                 name: '',
                                 family: '',
                                 vcpu: '',
                                 ram: '',
                                 storage: '',
                                 hourly_cost: '',
+                                description: '',
                                 raw_data: cellTexts
                             };
 
                             // Try to intelligently parse cells
                             cellTexts.forEach((text, idx) => {
-                                // Profile name (usually first, contains text like "cx2-2x4" or "bx2-4x16")
-                                if (idx === 0 && text && !profile.name) {
-                                    profile.name = text;
+                                // Name (usually first cell)
+                                if (idx === 0 && text && !item.name) {
+                                    item.name = text;
                                 }
                                 // vCPU (contains just numbers or pattern like "2 vCPU" or "4")
-                                else if (text.match(/^\d+\s*(vCPU)?$/i) && !profile.vcpu) {
-                                    profile.vcpu = text;
+                                else if (text.match(/^\d+\s*(vCPU)?$/i) && !item.vcpu) {
+                                    item.vcpu = text;
                                 }
                                 // RAM (contains pattern like "4 GB" or "8 GB" or "16 GiB")
-                                else if (text.match(/^\d+(\.\d+)?\s*(GB|GiB|GiB RAM|GB RAM)/i) && !profile.ram) {
-                                    profile.ram = text;
+                                else if (text.match(/^\d+(\.\d+)?\s*(GB|GiB|GiB RAM|GB RAM)/i) && !item.ram) {
+                                    item.ram = text;
                                 }
                                 // Storage (contains "GB" or "TB" with possible "SAN" or "Local")
-                                else if ((text.match(/\d+\s*(GB|TB)/i) || text.match(/SAN|Local/i)) && !profile.storage) {
-                                    profile.storage = text;
+                                else if ((text.match(/\d+\s*(GB|TB)/i) || text.match(/SAN|Local/i)) && !item.storage) {
+                                    item.storage = text;
                                 }
                                 // Hourly cost (contains $ and decimal like "$0.053")
-                                else if (text.match(/\\$\\d+\\.\\d+/) && !profile.hourly_cost) {
-                                    profile.hourly_cost = text;
+                                else if (text.match(/\\$\\d+\\.\\d+/) && !item.hourly_cost) {
+                                    item.hourly_cost = text;
                                 }
                                 // Family (contains text like "Balanced", "Compute", "Memory", etc.)
-                                else if (text.match(/Balanced|Compute|Memory|Storage|GPU/i) && !profile.family) {
-                                    profile.family = text;
+                                else if (text.match(/Balanced|Compute|Memory|Storage|GPU/i) && !item.family) {
+                                    item.family = text;
+                                }
+                                // Description (longer text fields)
+                                else if (text.length > 10 && !item.description) {
+                                    item.description = text;
                                 }
                             });
 
                             // Only add if we found at least a name and it's not a header row
-                            // Skip rows where name is "Profile" or similar header text
-                            if (profile.name &&
-                                profile.name.length > 0 &&
-                                !profile.name.match(/^(Profile|Name|Server)$/i)) {
-                                profiles.push(profile);
-                                console.log(`Added profile: ${profile.name}`);
-                            } else {
-                                console.log(`Skipped row - name: "${profile.name}"`);
+                            if (item.name &&
+                                item.name.length > 0 &&
+                                !item.name.match(/^(Profile|Name|Server|Item|Description|Type)$/i)) {
+
+                                // Add to appropriate category
+                                if (tableSection === 'profiles') {
+                                    profiles.push(item);
+                                    console.log(`Added profile: ${item.name}`);
+                                } else if (tableSection === 'additional') {
+                                    additional.push(item);
+                                    console.log(`Added additional charge: ${item.name}`);
+                                } else if (tableSection === 'storage') {
+                                    storage.push(item);
+                                    console.log(`Added storage item: ${item.name}`);
+                                }
                             }
                         } catch (e) {
-                            console.error('Error extracting profile:', e);
+                            console.error('Error extracting item:', e);
                         }
                     });
                 });
 
                 console.log('Extraction complete:', {
                     profilesExtracted: profiles.length,
+                    additionalExtracted: additional.length,
+                    storageExtracted: storage.length,
                     ...debugInfo
                 });
 
-                return { profiles, debugInfo };
+                return { profiles, additional, storage, debugInfo };
             }
         """)
 
         profiles = data.get('profiles', [])
+        additional = data.get('additional', [])
+        storage = data.get('storage', [])
         debug_info = data.get('debugInfo', {})
 
         logger.info(f"Extraction debug info: {debug_info}")
-        logger.info(f"Extracted {len(profiles)} profiles from page")
+        logger.info(f"Extracted {len(profiles)} profiles, {len(additional)} additional charges, {len(storage)} storage items")
 
-        if len(profiles) == 0:
-            logger.warning("No profiles extracted! Check screenshots and debug info above.")
+        if len(profiles) == 0 and len(additional) == 0 and len(storage) == 0:
+            logger.warning("No data extracted! Check screenshots and debug info above.")
 
-        return profiles
+        return {
+            'profiles': profiles,
+            'additional': additional,
+            'storage': storage
+        }
 
     async def _has_next_page(self, page: Page) -> bool:
         """Check if there's a next page available."""
@@ -459,66 +570,105 @@ class IBMCloudPricingScraper:
             raise
 
 
-def save_to_excel(data: List[Dict[str, Any]], output_file: str = "ibm_cloud_pricing.xlsx"):
+def save_to_excel(data: Dict[str, List[Dict[str, Any]]], output_file: str = "ibm_cloud_pricing.xlsx"):
     """
-    Save scraped data to an Excel file with formatting.
+    Save scraped data to an Excel file with multiple sheets and formatting.
 
     Args:
-        data: List of dictionaries containing profile data
+        data: Dictionary with three keys: 'profiles', 'additional', 'storage'
         output_file: Output Excel file path
     """
-    if not data:
+    profiles = data.get('profiles', [])
+    additional = data.get('additional', [])
+    storage = data.get('storage', [])
+
+    if not profiles and not additional and not storage:
         logger.warning("No data to save")
         return
 
-    # Convert to DataFrame
-    df = pd.DataFrame(data)
-
-    # Add timestamp
-    df['last_updated'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-
-    # Reorder columns
-    column_order = ['name', 'family', 'vcpu', 'ram', 'storage', 'hourly_cost', 'last_updated']
-    existing_columns = [col for col in column_order if col in df.columns]
-    other_columns = [col for col in df.columns if col not in column_order]
-    df = df[existing_columns + other_columns]
-
-    # Save to Excel
     output_path = Path(output_file)
-    df.to_excel(output_path, index=False, sheet_name='Pricing')
 
-    # Apply formatting
+    # Create Excel writer
+    with pd.ExcelWriter(output_path, engine='openpyxl') as writer:
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+        # Sheet 1: Profile Family
+        if profiles:
+            df_profiles = pd.DataFrame(profiles)
+            df_profiles['last_updated'] = timestamp
+
+            # Reorder columns
+            column_order = ['name', 'family', 'vcpu', 'ram', 'storage', 'hourly_cost', 'last_updated']
+            existing_columns = [col for col in column_order if col in df_profiles.columns]
+            other_columns = [col for col in df_profiles.columns if col not in column_order and col != 'raw_data']
+            df_profiles = df_profiles[existing_columns + other_columns]
+
+            df_profiles.to_excel(writer, sheet_name='Profile Family', index=False)
+            logger.info(f"Profile Family sheet: {len(df_profiles)} items")
+
+        # Sheet 2: Additional Charges
+        if additional:
+            df_additional = pd.DataFrame(additional)
+            df_additional['last_updated'] = timestamp
+
+            # Reorder columns
+            column_order = ['name', 'description', 'hourly_cost', 'last_updated']
+            existing_columns = [col for col in column_order if col in df_additional.columns]
+            other_columns = [col for col in df_additional.columns if col not in column_order and col != 'raw_data']
+            df_additional = df_additional[existing_columns + other_columns]
+
+            df_additional.to_excel(writer, sheet_name='Additional Charges', index=False)
+            logger.info(f"Additional Charges sheet: {len(df_additional)} items")
+
+        # Sheet 3: Storage
+        if storage:
+            df_storage = pd.DataFrame(storage)
+            df_storage['last_updated'] = timestamp
+
+            # Reorder columns
+            column_order = ['name', 'storage', 'description', 'hourly_cost', 'last_updated']
+            existing_columns = [col for col in column_order if col in df_storage.columns]
+            other_columns = [col for col in df_storage.columns if col not in column_order and col != 'raw_data']
+            df_storage = df_storage[existing_columns + other_columns]
+
+            df_storage.to_excel(writer, sheet_name='Storage', index=False)
+            logger.info(f"Storage sheet: {len(df_storage)} items")
+
+    # Apply formatting to all sheets
     wb = load_workbook(output_path)
-    ws = wb.active
 
-    # Header formatting
+    # IBM Blue header formatting
     header_fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
     header_font = Font(bold=True, color="FFFFFF")
 
-    for cell in ws[1]:
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal='center', vertical='center')
+    for sheet_name in wb.sheetnames:
+        ws = wb[sheet_name]
 
-    # Adjust column widths
-    for column in ws.columns:
-        max_length = 0
-        column_letter = column[0].column_letter
-        for cell in column:
-            try:
-                if len(str(cell.value)) > max_length:
-                    max_length = len(str(cell.value))
-            except:
-                pass
-        adjusted_width = min(max_length + 2, 50)
-        ws.column_dimensions[column_letter].width = adjusted_width
+        # Header formatting
+        for cell in ws[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal='center', vertical='center')
 
-    # Freeze header row
-    ws.freeze_panes = 'A2'
+        # Adjust column widths
+        for column in ws.columns:
+            max_length = 0
+            column_letter = column[0].column_letter
+            for cell in column:
+                try:
+                    if len(str(cell.value)) > max_length:
+                        max_length = len(str(cell.value))
+                except:
+                    pass
+            adjusted_width = min(max_length + 2, 50)
+            ws.column_dimensions[column_letter].width = adjusted_width
+
+        # Freeze header row
+        ws.freeze_panes = 'A2'
 
     wb.save(output_path)
     logger.info(f"Data saved to {output_path}")
-    logger.info(f"Total profiles: {len(df)}")
+    logger.info(f"Total items - Profiles: {len(profiles)}, Additional: {len(additional)}, Storage: {len(storage)}")
 
 
 async def main(
@@ -551,14 +701,16 @@ async def main(
         logger.info(f"Starting scrape for geography={geography}, region={region}, family={family}")
         data = await scraper.scrape()
 
-        if not data:
+        total_items = len(data.get('profiles', [])) + len(data.get('additional', [])) + len(data.get('storage', []))
+
+        if total_items == 0:
             logger.warning("No data was extracted!")
             return 1
 
         # Save to Excel
         save_to_excel(data, output_file)
 
-        logger.info(f"Scraping completed successfully! Extracted {len(data)} profiles.")
+        logger.info(f"Scraping completed successfully! Total items: {total_items}")
 
     except Exception as e:
         logger.error(f"Scraping failed: {e}", exc_info=True)
@@ -612,11 +764,12 @@ async def scrape_all_regions(
             output_file = f"ibm_cloud_pricing_{region}.xlsx"
             save_to_excel(data, output_file)
 
-            logger.info(f"Successfully scraped {len(data)} profiles for region {region}")
+            total_items = len(data.get('profiles', [])) + len(data.get('additional', [])) + len(data.get('storage', []))
+            logger.info(f"Successfully scraped {total_items} total items for region {region}")
 
         except Exception as e:
             logger.error(f"Failed to scrape region {region}: {e}")
-            results[region] = []
+            results[region] = {'profiles': [], 'additional': [], 'storage': []}
 
     return results
 
