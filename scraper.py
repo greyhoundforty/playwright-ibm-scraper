@@ -64,10 +64,11 @@ class IBMCloudPricingScraper:
         Scrape pricing data from IBM Cloud.
 
         Returns:
-            Dictionary with three keys:
+            Dictionary with four keys:
             - 'profiles': Profile family pricing data
             - 'additional': Additional charges data
             - 'storage': Boot volume/storage data
+            - 'operating_systems': Operating system pricing data
         """
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=self.headless)
@@ -106,6 +107,7 @@ class IBMCloudPricingScraper:
                 all_profiles = []
                 all_additional = []
                 all_storage = []
+                all_operating_systems = []
                 page_num = 1
 
                 while True:
@@ -122,14 +124,23 @@ class IBMCloudPricingScraper:
                     # Extract data from current page
                     page_data = await self._extract_page_data(page)
 
-                    # Categorize data
+                    # Always collect profiles (paginated)
                     all_profiles.extend(page_data.get('profiles', []))
-                    all_additional.extend(page_data.get('additional', []))
-                    all_storage.extend(page_data.get('storage', []))
 
-                    logger.info(f"Extracted {len(page_data.get('profiles', []))} profiles, "
-                               f"{len(page_data.get('additional', []))} additional charges, "
-                               f"{len(page_data.get('storage', []))} storage items from page {page_num}")
+                    # Only collect static sections on first page
+                    # (Additional charges, Storage, and OS don't paginate - they appear on every page)
+                    if page_num == 1:
+                        all_additional.extend(page_data.get('additional', []))
+                        all_storage.extend(page_data.get('storage', []))
+                        all_operating_systems.extend(page_data.get('operating_systems', []))
+
+                        logger.info(f"Page {page_num}: Extracted {len(page_data.get('profiles', []))} profiles, "
+                                   f"{len(page_data.get('additional', []))} additional charges, "
+                                   f"{len(page_data.get('storage', []))} storage items, "
+                                   f"{len(page_data.get('operating_systems', []))} OS items")
+                    else:
+                        logger.info(f"Page {page_num}: Extracted {len(page_data.get('profiles', []))} profiles "
+                                   f"(skipping static sections)")
 
                     # Check if there's a next page
                     has_next = await self._has_next_page(page)
@@ -142,12 +153,14 @@ class IBMCloudPricingScraper:
                     await asyncio.sleep(2)
 
                 logger.info(f"Total scraped - Profiles: {len(all_profiles)}, "
-                           f"Additional: {len(all_additional)}, Storage: {len(all_storage)}")
+                           f"Additional: {len(all_additional)}, Storage: {len(all_storage)}, "
+                           f"OS: {len(all_operating_systems)}")
 
                 return {
                     'profiles': all_profiles,
                     'additional': all_additional,
-                    'storage': all_storage
+                    'storage': all_storage,
+                    'operating_systems': all_operating_systems
                 }
 
             except Exception as e:
@@ -257,10 +270,11 @@ class IBMCloudPricingScraper:
         Extract pricing and specification data from the current page.
 
         Returns:
-            Dictionary with three lists:
+            Dictionary with four lists:
             - 'profiles': Profile family pricing data
             - 'additional': Additional charges data
             - 'storage': Boot volume/storage data
+            - 'operating_systems': Operating system pricing data
         """
         # Scroll to top to ensure we see all sections
         await page.evaluate("window.scrollTo(0, 0)")
@@ -271,7 +285,8 @@ class IBMCloudPricingScraper:
                 const profiles = [];
                 const additional = [];
                 const storage = [];
-                const debugInfo = { sectionsFound: [], tablesFound: 0, rowsPerTable: [], totalRowsProcessed: 0 };
+                const operating_systems = [];
+                const debugInfo = { sectionsFound: [], tablesFound: 0, rowsPerTable: [], totalRowsProcessed: 0, filteredOut: 0 };
 
                 // Find all sections/tables on the page
                 const allElements = document.querySelectorAll('*');
@@ -291,6 +306,10 @@ class IBMCloudPricingScraper:
                             currentSection = 'additional';
                             debugInfo.sectionsFound.push('Additional charges');
                             console.log('Found Additional charges section');
+                        } else if (text.match(/Operating.*system|OS.*pricing/i)) {
+                            currentSection = 'operating_systems';
+                            debugInfo.sectionsFound.push('Operating systems');
+                            console.log('Found Operating systems section');
                         } else if (text.match(/Boot.*volume|Storage/i)) {
                             currentSection = 'storage';
                             debugInfo.sectionsFound.push('Storage/Boot volume');
@@ -321,6 +340,9 @@ class IBMCloudPricingScraper:
                         } else if (text.match(/Additional.*charges/i)) {
                             tableSection = 'additional';
                             break;
+                        } else if (text.match(/Operating.*system|OS.*pricing/i)) {
+                            tableSection = 'operating_systems';
+                            break;
                         } else if (text.match(/Boot.*volume|Storage/i)) {
                             tableSection = 'storage';
                             break;
@@ -334,11 +356,14 @@ class IBMCloudPricingScraper:
                     checksRemaining = 5;
                     while (parent && checksRemaining > 0) {
                         const text = parent.textContent?.substring(0, 200) || '';
-                        if (text.match(/Profile.*family/i) && !text.match(/Additional.*charges|Boot.*volume/i)) {
+                        if (text.match(/Profile.*family/i) && !text.match(/Additional.*charges|Boot.*volume|Operating.*system/i)) {
                             tableSection = 'profiles';
                             break;
                         } else if (text.match(/Additional.*charges/i)) {
                             tableSection = 'additional';
+                            break;
+                        } else if (text.match(/Operating.*system|OS.*pricing/i)) {
+                            tableSection = 'operating_systems';
                             break;
                         } else if (text.match(/Boot.*volume|Storage/i)) {
                             tableSection = 'storage';
@@ -412,22 +437,45 @@ class IBMCloudPricingScraper:
                                 }
                             });
 
-                            // Only add if we found at least a name and it's not a header row
-                            if (item.name &&
-                                item.name.length > 0 &&
-                                !item.name.match(/^(Profile|Name|Server|Item|Description|Type)$/i)) {
+                            // Filter out unwanted items
+                            // Skip if: no name, header row, eth0Primary, or no hourly cost
+                            if (!item.name || item.name.length === 0) {
+                                return;
+                            }
 
-                                // Add to appropriate category
-                                if (tableSection === 'profiles') {
-                                    profiles.push(item);
-                                    console.log(`Added profile: ${item.name}`);
-                                } else if (tableSection === 'additional') {
-                                    additional.push(item);
-                                    console.log(`Added additional charge: ${item.name}`);
-                                } else if (tableSection === 'storage') {
-                                    storage.push(item);
-                                    console.log(`Added storage item: ${item.name}`);
-                                }
+                            // Skip header rows
+                            if (item.name.match(/^(Profile|Name|Server|Item|Description|Type)$/i)) {
+                                console.log(`Skipped header row: ${item.name}`);
+                                return;
+                            }
+
+                            // Skip eth0Primary items
+                            if (item.name.match(/eth0Primary/i)) {
+                                console.log(`Filtered out eth0Primary: ${item.name}`);
+                                debugInfo.filteredOut++;
+                                return;
+                            }
+
+                            // Skip items with no hourly cost (except for profiles which might have costs elsewhere)
+                            if (!item.hourly_cost && tableSection !== 'profiles') {
+                                console.log(`Filtered out item with no cost: ${item.name}`);
+                                debugInfo.filteredOut++;
+                                return;
+                            }
+
+                            // Add to appropriate category
+                            if (tableSection === 'profiles') {
+                                profiles.push(item);
+                                console.log(`Added profile: ${item.name}`);
+                            } else if (tableSection === 'additional') {
+                                additional.push(item);
+                                console.log(`Added additional charge: ${item.name}`);
+                            } else if (tableSection === 'operating_systems') {
+                                operating_systems.push(item);
+                                console.log(`Added OS item: ${item.name}`);
+                            } else if (tableSection === 'storage') {
+                                storage.push(item);
+                                console.log(`Added storage item: ${item.name}`);
                             }
                         } catch (e) {
                             console.error('Error extracting item:', e);
@@ -439,28 +487,32 @@ class IBMCloudPricingScraper:
                     profilesExtracted: profiles.length,
                     additionalExtracted: additional.length,
                     storageExtracted: storage.length,
+                    osExtracted: operating_systems.length,
                     ...debugInfo
                 });
 
-                return { profiles, additional, storage, debugInfo };
+                return { profiles, additional, storage, operating_systems, debugInfo };
             }
         """)
 
         profiles = data.get('profiles', [])
         additional = data.get('additional', [])
         storage = data.get('storage', [])
+        operating_systems = data.get('operating_systems', [])
         debug_info = data.get('debugInfo', {})
 
         logger.info(f"Extraction debug info: {debug_info}")
-        logger.info(f"Extracted {len(profiles)} profiles, {len(additional)} additional charges, {len(storage)} storage items")
+        logger.info(f"Extracted {len(profiles)} profiles, {len(additional)} additional charges, "
+                   f"{len(storage)} storage items, {len(operating_systems)} OS items")
 
-        if len(profiles) == 0 and len(additional) == 0 and len(storage) == 0:
+        if len(profiles) == 0 and len(additional) == 0 and len(storage) == 0 and len(operating_systems) == 0:
             logger.warning("No data extracted! Check screenshots and debug info above.")
 
         return {
             'profiles': profiles,
             'additional': additional,
-            'storage': storage
+            'storage': storage,
+            'operating_systems': operating_systems
         }
 
     async def _has_next_page(self, page: Page) -> bool:
@@ -575,14 +627,15 @@ def save_to_excel(data: Dict[str, List[Dict[str, Any]]], output_file: str = "ibm
     Save scraped data to an Excel file with multiple sheets and formatting.
 
     Args:
-        data: Dictionary with three keys: 'profiles', 'additional', 'storage'
+        data: Dictionary with four keys: 'profiles', 'additional', 'storage', 'operating_systems'
         output_file: Output Excel file path
     """
     profiles = data.get('profiles', [])
     additional = data.get('additional', [])
     storage = data.get('storage', [])
+    operating_systems = data.get('operating_systems', [])
 
-    if not profiles and not additional and not storage:
+    if not profiles and not additional and not storage and not operating_systems:
         logger.warning("No data to save")
         return
 
@@ -634,6 +687,20 @@ def save_to_excel(data: Dict[str, List[Dict[str, Any]]], output_file: str = "ibm
             df_storage.to_excel(writer, sheet_name='Storage', index=False)
             logger.info(f"Storage sheet: {len(df_storage)} items")
 
+        # Sheet 4: Operating Systems
+        if operating_systems:
+            df_os = pd.DataFrame(operating_systems)
+            df_os['last_updated'] = timestamp
+
+            # Reorder columns
+            column_order = ['name', 'description', 'hourly_cost', 'last_updated']
+            existing_columns = [col for col in column_order if col in df_os.columns]
+            other_columns = [col for col in df_os.columns if col not in column_order and col != 'raw_data']
+            df_os = df_os[existing_columns + other_columns]
+
+            df_os.to_excel(writer, sheet_name='Operating Systems', index=False)
+            logger.info(f"Operating Systems sheet: {len(df_os)} items")
+
     # Apply formatting to all sheets
     wb = load_workbook(output_path)
 
@@ -668,7 +735,8 @@ def save_to_excel(data: Dict[str, List[Dict[str, Any]]], output_file: str = "ibm
 
     wb.save(output_path)
     logger.info(f"Data saved to {output_path}")
-    logger.info(f"Total items - Profiles: {len(profiles)}, Additional: {len(additional)}, Storage: {len(storage)}")
+    logger.info(f"Total items - Profiles: {len(profiles)}, Additional: {len(additional)}, "
+               f"Storage: {len(storage)}, OS: {len(operating_systems)}")
 
 
 async def main(
@@ -701,7 +769,8 @@ async def main(
         logger.info(f"Starting scrape for geography={geography}, region={region}, family={family}")
         data = await scraper.scrape()
 
-        total_items = len(data.get('profiles', [])) + len(data.get('additional', [])) + len(data.get('storage', []))
+        total_items = (len(data.get('profiles', [])) + len(data.get('additional', [])) +
+                      len(data.get('storage', [])) + len(data.get('operating_systems', [])))
 
         if total_items == 0:
             logger.warning("No data was extracted!")
@@ -764,12 +833,13 @@ async def scrape_all_regions(
             output_file = f"ibm_cloud_pricing_{region}.xlsx"
             save_to_excel(data, output_file)
 
-            total_items = len(data.get('profiles', [])) + len(data.get('additional', [])) + len(data.get('storage', []))
+            total_items = (len(data.get('profiles', [])) + len(data.get('additional', [])) +
+                          len(data.get('storage', [])) + len(data.get('operating_systems', [])))
             logger.info(f"Successfully scraped {total_items} total items for region {region}")
 
         except Exception as e:
             logger.error(f"Failed to scrape region {region}: {e}")
-            results[region] = {'profiles': [], 'additional': [], 'storage': []}
+            results[region] = {'profiles': [], 'additional': [], 'storage': [], 'operating_systems': []}
 
     return results
 
