@@ -1,0 +1,499 @@
+{
+  "sections": {
+    "use_cases": [
+      {
+        "tag": "HTML",
+        "text": ".truste_caIcon_display {display: block !important;}@font-face {font-family: \"Source Sans Pro\";src: u",
+        "classes": "",
+        "id": ""
+      },
+      {
+        "tag": "BODY",
+        "text": "/*!\n* Licensed Materials - Property of IBM\n* \u00a9 IBM Corp. 2025. All Rights Reserved.\n* US Government ",
+        "classes": "",
+        "id": ""
+      },
+      {
+        "tag": "MAIN",
+        "text": "Focus sentinelCloseSomething went wrongTry waiting a few minutes and perform the action again to see",
+        "classes": "",
+        "id": "main-content"
+      },
+      {
+        "tag": "DIV",
+        "text": "Focus sentinelCloseSomething went wrongTry waiting a few minutes and perform the action again to see",
+        "classes": "ibm-cloud-app",
+        "id": "container"
+      },
+      {
+        "tag": "DIV",
+        "text": "ContainersCluster managementClustersKubernetes ServiceAuthor: IBMDocsAPI docsCreatePricingAboutOrche",
+        "classes": "cpc--layout armada-catalog cpc--provision-page-layout armada-catalog--without-order-summary cds--grid cds--grid--full-width",
+        "id": ""
+      }
+    ],
+    "filters": [
+      {
+        "tag": "HTML",
+        "text": ".truste_caIcon_display {display: block !important;}@font-face {font-family: \"Source Sans Pro\";src: u",
+        "classes": "",
+        "id": ""
+      },
+      {
+        "tag": "BODY",
+        "text": "/*!\n* Licensed Materials - Property of IBM\n* \u00a9 IBM Corp. 2025. All Rights Reserved.\n* US Government ",
+        "classes": "",
+        "id": ""
+      },
+      {
+        "tag": "STYLE",
+        "text": "/*!\n* Licensed Materials - Property of IBM\n* \u00a9 IBM Corp. 2025. All Rights Reserved.\n* US Government ",
+        "classes": "",
+        "id": ""
+      },
+      {
+        "tag": "MAIN",
+        "text": "Focus sentinelCloseSomething went wrongTry waiting a few minutes and perform the action again to see",
+        "classes": "",
+        "id": "main-content"
+      },
+      {
+        "tag": "DIV",
+        "text": "Focus sentinelCloseSomething went wrongTry waiting a few minutes and perform the action again to see",
+        "classes": "ibm-cloud-app",
+        "id": "container"
+      }
+    ],
+    "worker_nodes": [
+      {
+        "tag": "HTML",
+        "text": ".truste_caIcon_display {display: block !important;}@font-face {font-family: \"Source Sans Pro\";src: u",
+        "classes": "",
+        "id": ""
+      },
+      {
+        "tag": "BODY",
+        "text": "/*!\n* Licensed Materials - Property of IBM\n* \u00a9 IBM Corp. 2025. All Rights Reserved.\n* US Government ",
+        "classes": "",
+        "id": ""
+      },
+      {
+        "tag": "MAIN",
+        "text": "Focus sentinelCloseSomething went wrongTry waiting a few minutes and perform the action again to see",
+        "classes": "",
+        "id": "main-content"
+      },
+      {
+        "tag": "DIV",
+        "text": "Focus sentinelCloseSomething went wrongTry waiting a few minutes and perform the action again to see",
+        "classes": "ibm-cloud-app",
+        "id": "container"
+      },
+      {
+        "tag": "DIV",
+        "text": "ContainersCluster managementClustersKubernetes ServiceAuthor: IBMDocsAPI docsCreatePricingAboutOrche",
+        "classes": "cpc--layout armada-catalog cpc--provision-page-layout armada-catalog--without-order-summary cds--grid cds--grid--full-width",
+        "id": ""
+      }
+    ],
+    "all_headings": [
+      {
+        "tag": "H2",
+        "text": "Something went wrong",
+        "classes": "cds--modal-header__heading"
+      },
+      {
+        "tag": "H2",
+        "text": "",
+        "classes": "cds--modal-header__heading"
+      },
+      {
+        "tag": "H2",
+        "text": "Help",
+        "classes": "cpc--side-panel__heading"
+      },
+      {
+        "tag": "H1",
+        "text": "Kubernetes Service",
+        "classes": "cpc--page-header__title-text"
+      },
+      {
+        "tag": "H2",
+        "text": "Orchestrator",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H2",
+        "text": "Infrastructure",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H2",
+        "text": "VPC",
+        "classes": "heading-compact-01"
+      },
+      {
+        "tag": "H2",
+        "text": "Classic",
+        "classes": "heading-compact-01"
+      },
+      {
+        "tag": "H2",
+        "text": "Location",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H2",
+        "text": "Select VLANs",
+        "classes": "cpc--side-panel__heading"
+      },
+      {
+        "tag": "H2",
+        "text": "Select VLANs",
+        "classes": "cpc--side-panel__heading"
+      },
+      {
+        "tag": "H2",
+        "text": "Select VLANs",
+        "classes": "cpc--side-panel__heading"
+      },
+      {
+        "tag": "H2",
+        "text": "Kubernetes version",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H2",
+        "text": "Worker pool",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H2",
+        "text": "Summary",
+        "classes": "cpc--order-summary__heading top-heading"
+      },
+      {
+        "tag": "H2",
+        "text": "Use cases",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H3",
+        "text": "Balanced",
+        "classes": "productive-heading-01"
+      },
+      {
+        "tag": "H3",
+        "text": "Additional storage",
+        "classes": "productive-heading-01"
+      },
+      {
+        "tag": "H3",
+        "text": "GPU",
+        "classes": "productive-heading-01"
+      },
+      {
+        "tag": "H3",
+        "text": "RAM intensive",
+        "classes": "productive-heading-01"
+      },
+      {
+        "tag": "H3",
+        "text": "Data intensive",
+        "classes": "productive-heading-01"
+      },
+      {
+        "tag": "H3",
+        "text": "Compute intensive",
+        "classes": "productive-heading-01"
+      },
+      {
+        "tag": "H2",
+        "text": "Filters",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H2",
+        "text": "Worker nodes",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H3",
+        "text": "Worker node flavors",
+        "classes": "productive-heading-02"
+      },
+      {
+        "tag": "H2",
+        "text": "Estimation",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H3",
+        "text": "To get an accurate cost estimate, start by configuring a cluster",
+        "classes": "productive-heading-02"
+      },
+      {
+        "tag": "H2",
+        "text": "Committed use",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H3",
+        "text": "Committed use for full IBM Cloud access",
+        "classes": "productive-heading-02"
+      },
+      {
+        "tag": "H2",
+        "text": "Other optional services",
+        "classes": "heading-03"
+      },
+      {
+        "tag": "H5",
+        "text": "Compliance",
+        "classes": ""
+      },
+      {
+        "tag": "H5",
+        "text": "Related links",
+        "classes": ""
+      },
+      {
+        "tag": "H4",
+        "text": "Summary",
+        "classes": ""
+      },
+      {
+        "tag": "H4",
+        "text": "Features",
+        "classes": ""
+      },
+      {
+        "tag": "H5",
+        "text": "Native Kubernetes Experience",
+        "classes": ""
+      },
+      {
+        "tag": "H5",
+        "text": "Leverage Watson",
+        "classes": ""
+      },
+      {
+        "tag": "H5",
+        "text": "Secure Clusters",
+        "classes": ""
+      },
+      {
+        "tag": "H5",
+        "text": "Self-healing Containers",
+        "classes": ""
+      },
+      {
+        "tag": "H5",
+        "text": "Logging and Monitoring",
+        "classes": ""
+      },
+      {
+        "tag": "H5",
+        "text": "Intelligent Scheduling",
+        "classes": ""
+      },
+      {
+        "tag": "H5",
+        "text": "Tutorials and Documentation",
+        "classes": ""
+      }
+    ],
+    "all_sections": [
+      {
+        "index": 0,
+        "tag": "DIV",
+        "classes": "create-section",
+        "id": "",
+        "text_preview": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy a"
+      },
+      {
+        "index": 1,
+        "tag": "DIV",
+        "classes": "armada-section-heading",
+        "id": "",
+        "text_preview": "OrchestratorChoose the orchestration platform for your cluster."
+      },
+      {
+        "index": 2,
+        "tag": "DIV",
+        "classes": "create-section",
+        "id": "",
+        "text_preview": "InfrastructureChoose the network and compute environment to run your cluster. Learn moreInfrastructu"
+      },
+      {
+        "index": 3,
+        "tag": "DIV",
+        "classes": "armada-section-heading",
+        "id": "",
+        "text_preview": "InfrastructureChoose the network and compute environment to run your cluster. Learn more"
+      },
+      {
+        "index": 4,
+        "tag": "DIV",
+        "classes": "create-section",
+        "id": "",
+        "text_preview": "LocationChoose your worker zones and configure your subnets. Learn moreMetroTorontoOpen menuWorker z"
+      },
+      {
+        "index": 5,
+        "tag": "DIV",
+        "classes": "create-section",
+        "id": "",
+        "text_preview": "Kubernetes versionSelect the Kubernetes platform version for your cluster. For more information abou"
+      },
+      {
+        "index": 6,
+        "tag": "DIV",
+        "classes": "armada-section-heading",
+        "id": "",
+        "text_preview": "Kubernetes versionSelect the Kubernetes platform version for your cluster. For more information abou"
+      },
+      {
+        "index": 7,
+        "tag": "DIV",
+        "classes": "create-section",
+        "id": "",
+        "text_preview": "Worker poolSet up a worker pool with the flavor and number of worker nodes that you want to run your"
+      },
+      {
+        "index": 8,
+        "tag": "SECTION",
+        "classes": "cpc--order-summary",
+        "id": "",
+        "text_preview": "SummarySelect a CountryUnited StatesOpen menuKubernetes cluster9Worker nodes$2.57/hrbx2.4x16 - 4 vCP"
+      }
+    ]
+  },
+  "pricing_data": {
+    "tables": [],
+    "cards": [
+      {
+        "index": 0,
+        "classes": "cds--tile__checkmark",
+        "text_preview": ""
+      },
+      {
+        "index": 1,
+        "classes": "cds--tile-content",
+        "text_preview": "System default"
+      },
+      {
+        "index": 2,
+        "classes": "cds--tile__checkmark",
+        "text_preview": ""
+      },
+      {
+        "index": 3,
+        "classes": "cds--tile-content",
+        "text_preview": "Dark"
+      },
+      {
+        "index": 4,
+        "classes": "cds--tile__checkmark",
+        "text_preview": ""
+      },
+      {
+        "index": 5,
+        "classes": "cds--tile-content",
+        "text_preview": "Light"
+      },
+      {
+        "index": 6,
+        "classes": "orchestrator-tile-icons",
+        "text_preview": ""
+      },
+      {
+        "index": 7,
+        "classes": "orchestrator-tile-icons",
+        "text_preview": ""
+      },
+      {
+        "index": 8,
+        "classes": "tileGroup-column cds--col-md-4 cds--col-lg-8",
+        "text_preview": "VPCCreate a fully customizable, software-defined virtual network with superior isolation using IBM Cloud VPC."
+      },
+      {
+        "index": 9,
+        "classes": "tileGroup-column cds--col-md-4 cds--col-lg-8",
+        "text_preview": "ClassicRun your cluster with native subnet and VLAN networking on our classic infrastructure."
+      }
+    ],
+    "price_elements": [
+      {
+        "tag": "DIV",
+        "text": "$0.29/hr",
+        "classes": "flavorValueTop",
+        "parent_tag": "DIV",
+        "parent_classes": "cds--col"
+      },
+      {
+        "tag": "SPAN",
+        "text": "$2.57/hr",
+        "classes": "cpc--order-summary__item-value",
+        "parent_tag": "LI",
+        "parent_classes": "cpc--order-summary__row cpc--order-summary__accordion"
+      },
+      {
+        "tag": "DIV",
+        "text": "$0.13",
+        "classes": "",
+        "parent_tag": "DIV",
+        "parent_classes": "cds--structured-list-td"
+      },
+      {
+        "tag": "DIV",
+        "text": "$0.27",
+        "classes": "",
+        "parent_tag": "DIV",
+        "parent_classes": "cds--structured-list-td"
+      },
+      {
+        "tag": "DIV",
+        "text": "$0.28",
+        "classes": "",
+        "parent_tag": "DIV",
+        "parent_classes": "cds--structured-list-td"
+      },
+      {
+        "tag": "DIV",
+        "text": "$0.48",
+        "classes": "",
+        "parent_tag": "DIV",
+        "parent_classes": "cds--structured-list-td"
+      },
+      {
+        "tag": "DIV",
+        "text": "$0.51",
+        "classes": "",
+        "parent_tag": "DIV",
+        "parent_classes": "cds--structured-list-td"
+      },
+      {
+        "tag": "DIV",
+        "text": "$0.94",
+        "classes": "",
+        "parent_tag": "DIV",
+        "parent_classes": "cds--structured-list-td"
+      },
+      {
+        "tag": "DIV",
+        "text": "$1.01",
+        "classes": "",
+        "parent_tag": "DIV",
+        "parent_classes": "cds--structured-list-td"
+      },
+      {
+        "tag": "DIV",
+        "text": "$1.50",
+        "classes": "",
+        "parent_tag": "DIV",
+        "parent_classes": "cds--structured-list-td"
+      }
+    ]
+  }
+}

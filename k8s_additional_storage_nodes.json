@@ -1,0 +1,195 @@
+{
+  "results": [
+    {
+      "flavor": "bx2.2x8",
+      "vcpu": "2",
+      "memory": "8GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "4Gbps",
+      "gpu": "--",
+      "hourly_cost": "$0.13"
+    },
+    {
+      "flavor": "bx3d.4x20",
+      "vcpu": "4",
+      "memory": "20GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "6Gbps",
+      "gpu": "--",
+      "hourly_cost": "$0.27"
+    },
+    {
+      "flavor": "bx2.4x16",
+      "vcpu": "4",
+      "memory": "16GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "8Gbps",
+      "gpu": "--",
+      "hourly_cost": "$0.28"
+    },
+    {
+      "flavor": "bx2.8x32",
+      "vcpu": "8",
+      "memory": "32GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "16Gbps",
+      "gpu": "--",
+      "hourly_cost": "$0.48"
+    },
+    {
+      "flavor": "bx3d.8x40",
+      "vcpu": "8",
+      "memory": "40GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "12Gbps",
+      "gpu": "--",
+      "hourly_cost": "$0.51"
+    },
+    {
+      "flavor": "bx2.16x64",
+      "vcpu": "16",
+      "memory": "64GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "24Gbps",
+      "gpu": "--",
+      "hourly_cost": "$0.94"
+    },
+    {
+      "flavor": "bx3d.16x80",
+      "vcpu": "16",
+      "memory": "80GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "24Gbps",
+      "gpu": "--",
+      "hourly_cost": "$1.01"
+    },
+    {
+      "flavor": "bx3d.24x120",
+      "vcpu": "24",
+      "memory": "120GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "32Gbps",
+      "gpu": "--",
+      "hourly_cost": "$1.50"
+    },
+    {
+      "flavor": "bx2.32x128",
+      "vcpu": "32",
+      "memory": "128GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "25Gbps",
+      "gpu": "--",
+      "hourly_cost": "$1.91"
+    },
+    {
+      "flavor": "bx3d.32x160",
+      "vcpu": "32",
+      "memory": "160GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "32Gbps",
+      "gpu": "--",
+      "hourly_cost": "$1.99"
+    },
+    {
+      "flavor": "bx2.48x192",
+      "vcpu": "48",
+      "memory": "192GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "25Gbps",
+      "gpu": "--",
+      "hourly_cost": "$2.85"
+    },
+    {
+      "flavor": "bx3d.48x240",
+      "vcpu": "48",
+      "memory": "240GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "32Gbps",
+      "gpu": "--",
+      "hourly_cost": "$2.98"
+    },
+    {
+      "flavor": "bx2.64x256",
+      "vcpu": "64",
+      "memory": "256GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "25Gbps",
+      "gpu": "--",
+      "hourly_cost": "$3.80"
+    },
+    {
+      "flavor": "bx3d.64x320",
+      "vcpu": "64",
+      "memory": "320GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "32Gbps",
+      "gpu": "--",
+      "hourly_cost": "$3.97"
+    },
+    {
+      "flavor": "bx2.96x384",
+      "vcpu": "96",
+      "memory": "384GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "25Gbps",
+      "gpu": "--",
+      "hourly_cost": "$5.68"
+    },
+    {
+      "flavor": "bx3d.96x480",
+      "vcpu": "96",
+      "memory": "480GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "32Gbps",
+      "gpu": "--",
+      "hourly_cost": "$5.94"
+    },
+    {
+      "flavor": "bx2.128x512",
+      "vcpu": "128",
+      "memory": "512GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "25Gbps",
+      "gpu": "--",
+      "hourly_cost": "$7.57"
+    },
+    {
+      "flavor": "bx3d.128x640",
+      "vcpu": "128",
+      "memory": "640GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "32Gbps",
+      "gpu": "--",
+      "hourly_cost": "$7.92"
+    },
+    {
+      "flavor": "bx3d.176x880",
+      "vcpu": "176",
+      "memory": "880GB",
+      "primary_storage": "100GB BLOCK",
+      "secondary_storage": "--",
+      "network_speed": "32Gbps",
+      "gpu": "--",
+      "hourly_cost": "$10.88"
+    }
+  ],
+  "total": 19
+}

@@ -1,5 +1,511 @@
 # Development Notes
 
+## 2025-12-20 - Created Standalone IKS/ROKS Pricing Scraper with Use Case Filters
+
+### Overview
+Created a complete standalone scraper for IBM Cloud Kubernetes Service (IKS) and Red Hat OpenShift on IBM Cloud (ROKS) worker node pricing with support for multiple use case filters.
+
+### Problem
+User wanted to expand beyond VPC pricing to also scrape Kubernetes/OpenShift worker node pricing, with the ability to filter by different use cases (Balanced, Additional Storage, GPU, RAM intensive, Data intensive).
+
+### Solution
+
+#### 1. Created k8s_config.py (90 lines)
+**Configuration file for Kubernetes scraper:**
+- Scraper settings: URL, timeouts, page wait times
+- Excel output configuration with IBM Blue header formatting
+- CSS selectors for page elements
+- Worker node family mappings for automatic family detection
+- Infrastructure types, orchestrator types, and location mappings
+
+**Worker Node Families:**
+```python
+WORKER_NODE_FAMILIES = {
+    'bx2': 'Balanced (2nd gen)',
+    'bx3d': 'Balanced with instance storage (3rd gen)',
+    'cx3d': 'Compute with instance storage (3rd gen)',
+    'mx3d': 'Memory with instance storage (3rd gen)',
+    'ox2': 'Storage Optimized (2nd gen)',
+    'gx2': 'GPU (2nd gen)',
+    # ... more families
+}
+```
+
+#### 2. Created k8s_scraper.py (375 lines)
+**Main scraper implementation:**
+- `K8sPricingScraper` class with use case filter support
+- Navigates to IBM Cloud Kubernetes pricing page
+- Selects use case filter from dropdown (Balanced, Additional storage, GPU, etc.)
+- Extracts worker node flavors from structured list table
+- Automatically detects family from flavor prefix
+- Exports to Excel with professional formatting
+
+**Key Methods:**
+- `__init__(url, use_case, headless)`: Initialize scraper with use case filter
+- `_select_use_case(use_case)`: Click dropdown and select use case filter
+- `_extract_worker_nodes()`: Extract pricing table data
+- `_detect_family(flavor)`: Determine family from flavor prefix
+- `save_to_excel()`: Export with IBM Blue header formatting
+
+**Use Case Support:**
+```python
+use_case_map = {
+    "additional-storage": "Additional storage",
+    "gpu": "GPU",
+    "ram-intensive": "RAM intensive",
+    "data-intensive": "Data intensive",
+    "compute-intensive": "Compute intensive",
+}
+```
+
+#### 3. Created K8S_README.md (300+ lines)
+**Comprehensive documentation:**
+- Installation and setup instructions
+- Usage examples for different use cases
+- Pricing calculation formulas
+- Worker node family reference table
+- Comparison with VPC scraper
+- Troubleshooting guide
+- Scheduling instructions for automated runs
+
+#### 4. Created Test Scripts
+**Exploration and testing:**
+- `explore_k8s_pricing.py`: Initial page structure exploration
+- `test_k8s_filters.py`: Test use case tile clicking
+- `explore_actual_filters.py`: Discover dropdown filter controls
+- `test_flavor_filter.py`: Test dropdown selection
+
+### Technical Implementation
+
+#### Page Structure Discovery
+1. **Initial exploration** found 19 balanced worker nodes in structured list
+2. **Use case tiles** at top were informational, not actual filters
+3. **Filters section** contained 5 dropdown buttons:
+   - Location (Dallas, Toronto, etc.)
+   - Country (United States)
+   - Infrastructure (VPC vs Classic)
+   - Profile type (Virtual - shared)
+   - **Use case (Balanced, Additional storage, GPU, etc.)** ← This is the filter!
+
+#### Filter Selection Process
+```javascript
+// 1. Find and click the "Balanced" dropdown button
+balanced_button = page.locator('button:has-text("Balanced")').filter(has_text="Open menu")
+await balanced_button.click()
+
+// 2. Wait for dropdown menu to open
+await asyncio.sleep(2)
+
+// 3. Click the desired use case option
+option = page.locator(f'[role="option"]:has-text("Additional storage")')
+await option.click()
+
+// 4. Wait for table to update
+await asyncio.sleep(3)
+```
+
+#### Data Extraction
+- Searches for `.cds--structured-list-tbody` container
+- Extracts rows from `.cds--structured-list-row`
+- Gets cells from `.cds--structured-list-td`
+- **8 columns**: Flavor, vCPU, Memory, Primary storage, Secondary storage, Network speed, GPU, Cost
+- Automatically detects family from flavor prefix (bx2, cx3d, mx3d, ox2, etc.)
+
+### Results
+
+#### Balanced Use Case (Default)
+- **19 worker node flavors**
+- All bx2 (Balanced 2nd gen) and bx3d (Balanced 3rd gen) profiles
+- Prices range: $0.13/hr to $10.88/hr
+- Example: bx2.4x16 (4 vCPU, 16GB RAM) = $0.28/hr
+
+#### Additional Storage Use Case
+- **37 worker node flavors**
+- 4 family types:
+  - 10 × Compute (3rd gen) - cx3d.*
+  - 10 × Balanced (3rd gen) - bx3d.*
+  - 10 × Memory (3rd gen) - mx3d.*
+  - 7 × Storage Optimized (2nd gen) - ox2.*
+- Prices range: $0.24/hr to $12.48/hr
+- Example: ox2.128x1024 (128 vCPU, 1TB RAM) = $12.48/hr
+
+### Usage Examples
+
+**Default (Balanced):**
+```bash
+python k8s_scraper.py
+# Output: ibm_cloud_k8s_pricing.xlsx (19 balanced flavors)
+```
+
+**Additional Storage:**
+```bash
+python k8s_scraper.py additional-storage
+# Output: ibm_cloud_k8s_pricing.xlsx (37 storage-focused flavors)
+```
+
+**GPU (future):**
+```bash
+python k8s_scraper.py gpu
+# Will extract GPU-enabled worker nodes
+```
+
+**Custom Output File:**
+```bash
+python k8s_scraper.py additional-storage storage_pricing.xlsx
+```
+
+### Excel Output Format
+
+**Columns:**
+```
+flavor | family | vcpu | memory | primary_storage | secondary_storage | network_speed | gpu | hourly_cost | last_updated
+```
+
+**Example Row:**
+```
+cx3d.4x10 | Compute (3rd gen) | 4 | 10GB | 100GB BLOCK | -- | 6Gbps | -- | $0.24 | 2025-12-20 07:32:38
+```
+
+### Changes Summary
+- `k8s_config.py`: New configuration file for K8s scraper
+- `k8s_scraper.py`: New standalone scraper with filter support
+- `K8S_README.md`: New comprehensive documentation
+- Multiple test scripts for exploration and validation
+
+### Testing
+**Confirmed working:**
+- ✅ Default balanced use case: 19 flavors extracted
+- ✅ Additional storage filter: 37 flavors extracted
+- ✅ Family detection: All flavors properly categorized
+- ✅ Excel export: Professional formatting with IBM Blue headers
+- ✅ Command-line arguments: Use case and output file selection
+- ✅ Screenshots: Saved for verification and debugging
+
+### Key Differences from VPC Scraper
+
+| Feature | VPC Scraper | K8s Scraper |
+|---------|-------------|-------------|
+| **Target** | Virtual Server Instances | Kubernetes Worker Nodes |
+| **Pricing** | Per instance | Per node × zones |
+| **Categories** | Profiles, OS, Storage | Worker node flavors only |
+| **Filters** | Region, Family | Use case (Balanced, GPU, etc.) |
+| **Pagination** | Yes (100+ items) | No (max 37 items per filter) |
+| **Data Source** | VPC provisioning page | K8s pricing page |
+
+---
+
+## 2025-12-19 - Added GPU Column and Network Bandwidth Separation
+
+### Overview
+Added dedicated GPU column to properly capture GPU information and separated network bandwidth from storage into its own column.
+
+### Problem
+User reported that GPU profiles with instance storage were not showing GPU information properly:
+1. **GPU info missing**: Profiles with instance storage (e.g., gx3d-160x1792) were missing GPU info
+2. **Storage/Network mixing**: Network bandwidth (Gbps) was being stored in the storage column instead of having its own column
+
+### Solution
+
+#### 1. Added GPU Column to Item Structure (line 467)
+**New Field:**
+- Added `gpu: ''` field to item structure for dedicated GPU information storage
+
+#### 2. Enhanced GPU Detection (lines 507-511)
+**GPU Vendor Support:**
+- Detects NVIDIA GPUs: "1 x NVIDIA A100 80 GB", "8 x NVIDIA H100 80 GB"
+- Detects Tesla GPUs: "2 x NVIDIA Tesla V100 16 GB"
+- Detects Intel Gaudi: "8 x Intel Gaudi3 128 GB"
+- Detects AMD Instinct: Pattern ready for AMD GPUs
+
+**Pattern:**
+```javascript
+text.match(/NVIDIA|Tesla|Intel.*Gaudi|AMD.*Instinct/i) && text.match(/\d+\s*x/i)
+```
+
+#### 3. Added Network Column (line 467)
+**New Field:**
+- Added `network: ''` field for network bandwidth information
+
+#### 4. Separated Network Bandwidth from Storage (lines 518-525)
+**Network Bandwidth Detection:**
+- Pattern: `/\d+\s*Gbps/i` (e.g., "4 Gbps", "16 Gbps", "200 Gbps")
+- Routes to `network` field instead of `storage` field
+
+**Instance Storage Priority:**
+- Instance storage patterns (e.g., "8 x 3200 GB") go to `storage` field
+- Network bandwidth always goes to `network` field
+- No more mixing of storage and bandwidth data
+
+#### 5. Updated Excel Column Order (line 775)
+**Profile Family Sheet Columns:**
+```
+name, family, vcpu, ram, storage, network, gpu, hourly_cost, last_updated
+```
+
+**Column Purposes:**
+- `storage`: Instance storage (e.g., "8 x 3200 GB") or regular storage (SAN/Local)
+- `network`: Network bandwidth (e.g., "16 Gbps", "200 Gbps")
+- `gpu`: GPU information (e.g., "1 x NVIDIA A100 80 GB", "8 x Intel Gaudi3 128 GB")
+
+#### 6. Fixed Type Annotation (line 914)
+**Type Safety:**
+- Changed `regions: list = None` to `regions: Optional[List[str]] = None`
+- Added `Optional` to typing imports
+- Passes `uvx ty check` without errors
+
+### Results
+
+**Before:**
+- GPU info missing for profiles with instance storage
+- Network bandwidth mixed with storage in same column
+- Type annotation error from type checker
+
+**After:**
+- All GPU profiles have GPU info properly captured
+- Storage and network bandwidth in separate columns
+- Clean type annotations
+
+**Example Data:**
+
+**Regular profile (cx2-2x4):**
+```
+storage: (empty)
+network: "4 Gbps"
+gpu: (empty)
+```
+
+**GPU profile without instance storage (gx2-8x64):**
+```
+storage: (empty)
+network: "16 Gbps"
+gpu: "1 x NVIDIA Tesla V100 16 GB"
+```
+
+**GPU profile with instance storage (gx3d-160x1792):**
+```
+storage: "8 x 3200 GB"
+network: "200 Gbps"
+gpu: "8 x Intel Gaudi3 128 GB"
+```
+
+### Changes Summary
+- `scraper.py:15`: Added `Optional` to typing imports
+- `scraper.py:467`: Added `network` and `gpu` fields to item structure
+- `scraper.py:507-511`: Enhanced GPU detection for NVIDIA/Tesla/Intel/AMD
+- `scraper.py:513-525`: Separated instance storage, network bandwidth, and regular storage
+- `scraper.py:775`: Updated Excel column order to include network and gpu
+- `scraper.py:914`: Fixed type annotation for `regions` parameter
+
+### Testing
+Confirmed with user:
+- All GPU profiles now show GPU information (13 total)
+- Instance storage properly captured in storage column
+- Network bandwidth properly captured in network column
+- 0 GPU profiles missing GPU info
+- Type checker passes: `uvx ty check` - All checks passed!
+
+---
+
+## 2025-12-19 - Enhanced Profile Family Name Cleanup and Flex Detection
+
+### Overview
+Cleaned up profile names to show only the profile identifier (e.g., "bx2-4x16") and implemented automatic detection of flex profiles based on naming pattern.
+
+### Problem
+User reported two issues with the Profile Family sheet:
+1. **Names contained metadata**: Profile names had extra text appended: "bx2-4x16Plan IDa736a57f...Copy to clipboardMetric"
+2. **Flex profiles not identified**: Profiles ending with `f-{vcpu}x{ram}` pattern (e.g., cxf-2x4, bxf-2x8) had no family assigned
+
+### Solution
+
+#### 1. Enhanced Name Extraction with Pattern Matching (lines 474-497)
+**Profile Name Extraction:**
+- Uses regex pattern `/^([a-z0-9]+-\d+x\d+)/i` to extract just the profile identifier
+- Matches format: `{prefix}-{vcpu}x{ram}` (e.g., "bx2-4x16", "cxf-2x4", "mx2d-2x16")
+- Extracts profile name before any metadata
+
+**Fallback Cleanup:**
+- For non-profile items (OS, storage), falls back to previous cleanup logic
+- Removes "Charge unit name", "Plan ID", "Copy to clipboard", "Metric" text
+
+**Results:**
+- Clean names: "nxf-2x1", "cxf-2x4", "bx2-2x8" (no metadata)
+- OS names remain clean: "Red Hat Enterprise Linux"
+
+#### 2. Flex Profile Detection (lines 548-554)
+**Pattern Detection:**
+- Detects profiles ending with `f-{vcpu}x{ram}` using regex: `/[a-z]+f-\d+x\d+$/i`
+- Examples: nxf-2x1, cxf-2x4, bxf-2x8, mxf-4x32
+- Only applies if family not already set
+
+**Flex Family Types:**
+- **Network Flex (nxf)**: nxf-2x1, nxf-2x2
+- **Compute Flex (cxf)**: cxf-2x4, cxf-4x8, cxf-8x16, etc. (8 profiles)
+- **Balanced Flex (bxf)**: bxf-2x8, bxf-4x16, bxf-8x32, etc. (8 profiles)
+- **Memory Flex (mxf)**: mxf-2x16, mxf-4x32, mxf-8x64, etc. (8 profiles)
+
+**Total Flex Profiles Detected:** 26
+
+### Results
+
+**Before:**
+- Names: "nxf-2x1Plan ID27822b49-dacb-4316-811d-9bdca356f7e4Copy to clipboardMetric"
+- Flex profiles: 0 (all had NaN family)
+
+**After:**
+- Names: "nxf-2x1" (clean)
+- Flex profiles: 26 (all properly identified)
+
+**Example Transformation:**
+
+**Before:**
+```
+name: "cxf-2x4Plan IDe80354e7-fb74-4107-a810-25ac9b2aaef0Copy to clipboardMetric"
+family: NaN
+```
+
+**After:**
+```
+name: "cxf-2x4"
+family: "Flex"
+```
+
+### Changes Summary
+- `scraper.py:474-497`: Enhanced name extraction with profile pattern matching
+- `scraper.py:548-554`: Added flex profile detection based on naming pattern
+
+### Testing
+Confirmed with user:
+- All 194 profile names are clean (no metadata)
+- All 26 flex profiles properly identified with family="Flex"
+- Non-flex profiles retain their original families (Compute, Balanced, Memory, etc.)
+- Pattern matching: nxf, cxf, bxf, mxf profiles all detected
+
+---
+
+## 2025-12-19 - Implemented Tiered Pricing Split for Operating Systems
+
+### Overview
+Enhanced scraper to detect and split tiered pricing (Red Hat, SUSE) into separate rows with individual cost calculations per tier.
+
+### Problem
+User reported that Operating Systems pricing with multiple tiers was being stored in a single cell, making cost calculations impossible. For example:
+- Red Hat Enterprise Linux had: `$0.017 per vCPU for profile with 1-8 vCPUs$0.011 per vCPU for profile with 9-127 vCPUs$0.009 per vCPU for profile with more than 127 vCPUs`
+- All three pricing tiers concatenated together in one cell
+- Unable to perform tier-based cost calculations
+
+### Solution
+
+#### 1. Added splitTieredPricing() Helper Function (lines 291-353)
+**Pattern Detection:**
+- Detects multiple dollar amounts in pricing text using regex: `/\\$\\d+\\.\\d+/g`
+- Returns single-item array if only one price found (non-tiered)
+- Splits text into separate tiers if multiple prices detected
+
+**Tier Extraction:**
+- Uses pattern: `/(\\$\\d+\\.\\d+)\\s*([^$]+?)(?=\\$|$)/g` to split tiers
+- Extracts cost (e.g., "$0.017") and description for each tier
+- Parses vCPU range from description text
+
+**vCPU Range Patterns:**
+- Pattern 1: "with 1-8 vCPUs" or "with 9-127 vCPUs" → extracts "1-8 vCPUs", "9-127 vCPUs"
+- Pattern 2: "more than 127 vCPUs" or "more than 4 vCPUs" → extracts "127+ vCPUs", "4+ vCPUs"
+- Pattern 3: "instance with 1-2 vCPUs" (for SUSE instance-based pricing)
+
+**New Row Generation:**
+- Creates separate item for each tier
+- Appends vCPU range to name: e.g., "Red Hat Enterprise Linux (1-8 vCPUs)"
+- Adds fields: `vcpu_range`, `tier_description`, `hourly_cost` (single value)
+
+#### 2. Applied Tiered Splitting to Categories (lines 531-557)
+**Operating Systems:**
+- Uses `splitTieredPricing()` for all OS items
+- Splits Red Hat, SUSE, and other tiered OS pricing
+- Preserves single-tier items (Windows, Hyper Protect, z/OS)
+
+**Additional Charges:**
+- Applied tiered splitting in case of multi-tier charges
+- Handles similar pricing patterns
+
+**Storage:**
+- Applied tiered splitting for potential storage tier pricing
+- Future-proofs for tiered storage costs
+
+#### 3. Name Cleanup (lines 475-480)
+**Removed Metadata:**
+- Strips "Charge unit name..." text from OS names
+- Removes "Copy to clipboard" text
+- Results in clean names: "Red Hat Enterprise Linux" instead of "Red Hat Enterprise LinuxCharge unit nameREDHAT_VCPU_HOURSCopy to clipboard"
+
+#### 4. Updated Excel Output (lines 740-780)
+**New Columns for All Sheets:**
+- `vcpu_range`: Shows tier range (e.g., "1-8 vCPUs", "127+ vCPUs")
+- `tier_description`: Full description of tier pricing
+- `hourly_cost`: Single cost value per tier
+
+**Column Order Updates:**
+- Operating Systems: name, vcpu_range, hourly_cost, tier_description, description, last_updated
+- Additional Charges: name, vcpu_range, hourly_cost, tier_description, description, last_updated
+- Storage: name, storage, vcpu_range, hourly_cost, tier_description, description, last_updated
+
+### Results
+
+**Before:**
+- 10 OS items with concatenated pricing in single cells
+- Impossible to calculate costs based on vCPU counts
+
+**After:**
+- 20 OS items with properly separated tiers
+- Each tier has clean name with vCPU range
+- Single cost value per tier enables calculations
+
+**Example Transformation:**
+
+**Before (1 row):**
+```
+name: "Red Hat Enterprise Linux"
+hourly_cost: "$0.017 per vCPU for profile with 1-8 vCPUs$0.011 per vCPU for profile with 9-127 vCPUs$0.009 per vCPU for profile with more than 127 vCPUs"
+```
+
+**After (3 rows):**
+```
+Row 1:
+  name: "Red Hat Enterprise Linux (1-8 vCPUs)"
+  vcpu_range: "1-8 vCPUs"
+  hourly_cost: "$0.017"
+  tier_description: "per vCPU for profile with 1-8 vCPUs"
+
+Row 2:
+  name: "Red Hat Enterprise Linux (9-127 vCPUs)"
+  vcpu_range: "9-127 vCPUs"
+  hourly_cost: "$0.011"
+  tier_description: "per vCPU for profile with 9-127 vCPUs"
+
+Row 3:
+  name: "Red Hat Enterprise Linux (127+ vCPUs)"
+  vcpu_range: "127+ vCPUs"
+  hourly_cost: "$0.009"
+  tier_description: "per vCPU for profile with more than 127 vCPUs"
+```
+
+### Changes Summary
+- `scraper.py:291-353`: Added `splitTieredPricing()` helper function
+- `scraper.py:475-480`: Added name cleanup to remove metadata text
+- `scraper.py:531-557`: Applied tiered splitting to OS, additional, and storage categories
+- `scraper.py:740-780`: Updated Excel column orders to include vcpu_range and tier_description
+
+### Testing
+Confirmed with user:
+- Red Hat Enterprise Linux: 3 tiers properly split
+- SUSE Linux Enterprise Server: 3 tiers properly split
+- Red Hat for SAP Applications: 3 tiers properly split
+- Red Hat for SAP HANA: 3 tiers properly split
+- SUSE for SAP: 3 tiers properly split
+- Non-tiered items (Windows, Hyper Protect, z/OS) remain as single rows
+- All cost values properly separated for calculations
+
+---
+
 ## 2025-12-05 - Added Multi-Sheet Excel Export
 
 ### Overview

@@ -1,0 +1,1672 @@
+{
+  "worker_nodes_headings": [
+    {
+      "tag": "H2",
+      "text": "Worker pool",
+      "classes": "heading-03",
+      "id": "",
+      "next_sibling_tag": "P",
+      "next_sibling_classes": "section-description",
+      "parent_tag": "DIV",
+      "parent_classes": "create-section"
+    },
+    {
+      "tag": "H2",
+      "text": "Worker nodes",
+      "classes": "heading-03",
+      "id": "",
+      "next_sibling_tag": "DIV",
+      "next_sibling_classes": "cds--row",
+      "parent_tag": "DIV",
+      "parent_classes": ""
+    },
+    {
+      "tag": "H3",
+      "text": "Worker node flavors",
+      "classes": "productive-heading-02",
+      "id": "",
+      "next_sibling_tag": "BR",
+      "next_sibling_classes": "",
+      "parent_tag": "DIV",
+      "parent_classes": ""
+    }
+  ],
+  "structured_lists": [
+    {
+      "index": 0,
+      "classes": "cds--structured-list",
+      "id": "",
+      "row_count": 20,
+      "first_row_cells": [],
+      "sample_text": "FlavorvCPUMemoryPrimary storageSecondary storageNetwork speedGPUCostbx2.2x828GB100GB BLOCK--4Gbps--$0.13bx3d.4x20420GB100GB BLOCK--6Gbps--$0.27bx2.4x16416GB100GB BLOCK--8Gbps--$0.28bx2.8x32832GB100GB "
+    },
+    {
+      "index": 1,
+      "classes": "cds--structured-list-thead",
+      "id": "",
+      "row_count": 1,
+      "first_row_cells": [],
+      "sample_text": "FlavorvCPUMemoryPrimary storageSecondary storageNetwork speedGPUCost"
+    },
+    {
+      "index": 2,
+      "classes": "cds--structured-list-row cds--structured-list-row--header-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "FlavorvCPUMemoryPrimary storageSecondary storageNetwork speedGPUCost"
+    },
+    {
+      "index": 3,
+      "classes": "cds--structured-list-th",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "Flavor"
+    },
+    {
+      "index": 4,
+      "classes": "cds--structured-list-th",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "vCPU"
+    },
+    {
+      "index": 5,
+      "classes": "cds--structured-list-th",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "Memory"
+    },
+    {
+      "index": 6,
+      "classes": "cds--structured-list-th",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "Primary storage"
+    },
+    {
+      "index": 7,
+      "classes": "cds--structured-list-th",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "Secondary storage"
+    },
+    {
+      "index": 8,
+      "classes": "cds--structured-list-th",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "Network speed"
+    },
+    {
+      "index": 9,
+      "classes": "cds--structured-list-th",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "GPU"
+    },
+    {
+      "index": 10,
+      "classes": "cds--structured-list-th",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "Cost"
+    },
+    {
+      "index": 11,
+      "classes": "cds--structured-list-tbody",
+      "id": "",
+      "row_count": 19,
+      "first_row_cells": [
+        "bx2.2x8",
+        "2",
+        "8GB",
+        "100GB BLOCK",
+        "--",
+        "4Gbps",
+        "--",
+        "$0.13"
+      ],
+      "sample_text": "bx2.2x828GB100GB BLOCK--4Gbps--$0.13bx3d.4x20420GB100GB BLOCK--6Gbps--$0.27bx2.4x16416GB100GB BLOCK--8Gbps--$0.28bx2.8x32832GB100GB BLOCK--16Gbps--$0.48bx3d.8x40840GB100GB BLOCK--12Gbps--$0.51bx2.16x6"
+    },
+    {
+      "index": 12,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.2x828GB100GB BLOCK--4Gbps--$0.13"
+    },
+    {
+      "index": 13,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.2x8"
+    },
+    {
+      "index": 14,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "2"
+    },
+    {
+      "index": 15,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "8GB"
+    },
+    {
+      "index": 16,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 17,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 18,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "4Gbps"
+    },
+    {
+      "index": 19,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 20,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$0.13"
+    },
+    {
+      "index": 21,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.4x20420GB100GB BLOCK--6Gbps--$0.27"
+    },
+    {
+      "index": 22,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.4x20"
+    },
+    {
+      "index": 23,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "4"
+    },
+    {
+      "index": 24,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "20GB"
+    },
+    {
+      "index": 25,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 26,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 27,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "6Gbps"
+    },
+    {
+      "index": 28,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 29,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$0.27"
+    },
+    {
+      "index": 30,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.4x16416GB100GB BLOCK--8Gbps--$0.28"
+    },
+    {
+      "index": 31,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.4x16"
+    },
+    {
+      "index": 32,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "4"
+    },
+    {
+      "index": 33,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "16GB"
+    },
+    {
+      "index": 34,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 35,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 36,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "8Gbps"
+    },
+    {
+      "index": 37,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 38,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$0.28"
+    },
+    {
+      "index": 39,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.8x32832GB100GB BLOCK--16Gbps--$0.48"
+    },
+    {
+      "index": 40,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.8x32"
+    },
+    {
+      "index": 41,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "8"
+    },
+    {
+      "index": 42,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32GB"
+    },
+    {
+      "index": 43,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 44,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 45,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "16Gbps"
+    },
+    {
+      "index": 46,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 47,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$0.48"
+    },
+    {
+      "index": 48,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.8x40840GB100GB BLOCK--12Gbps--$0.51"
+    },
+    {
+      "index": 49,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.8x40"
+    },
+    {
+      "index": 50,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "8"
+    },
+    {
+      "index": 51,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "40GB"
+    },
+    {
+      "index": 52,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 53,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 54,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "12Gbps"
+    },
+    {
+      "index": 55,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 56,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$0.51"
+    },
+    {
+      "index": 57,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.16x641664GB100GB BLOCK--24Gbps--$0.94"
+    },
+    {
+      "index": 58,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.16x64"
+    },
+    {
+      "index": 59,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "16"
+    },
+    {
+      "index": 60,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "64GB"
+    },
+    {
+      "index": 61,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 62,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 63,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "24Gbps"
+    },
+    {
+      "index": 64,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 65,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$0.94"
+    },
+    {
+      "index": 66,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.16x801680GB100GB BLOCK--24Gbps--$1.01"
+    },
+    {
+      "index": 67,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.16x80"
+    },
+    {
+      "index": 68,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "16"
+    },
+    {
+      "index": 69,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "80GB"
+    },
+    {
+      "index": 70,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 71,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 72,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "24Gbps"
+    },
+    {
+      "index": 73,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 74,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$1.01"
+    },
+    {
+      "index": 75,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.24x12024120GB100GB BLOCK--32Gbps--$1.50"
+    },
+    {
+      "index": 76,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.24x120"
+    },
+    {
+      "index": 77,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "24"
+    },
+    {
+      "index": 78,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "120GB"
+    },
+    {
+      "index": 79,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 80,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 81,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32Gbps"
+    },
+    {
+      "index": 82,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 83,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$1.50"
+    },
+    {
+      "index": 84,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.32x12832128GB100GB BLOCK--25Gbps--$1.91"
+    },
+    {
+      "index": 85,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.32x128"
+    },
+    {
+      "index": 86,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32"
+    },
+    {
+      "index": 87,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "128GB"
+    },
+    {
+      "index": 88,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 89,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 90,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "25Gbps"
+    },
+    {
+      "index": 91,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 92,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$1.91"
+    },
+    {
+      "index": 93,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.32x16032160GB100GB BLOCK--32Gbps--$1.99"
+    },
+    {
+      "index": 94,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.32x160"
+    },
+    {
+      "index": 95,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32"
+    },
+    {
+      "index": 96,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "160GB"
+    },
+    {
+      "index": 97,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 98,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 99,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32Gbps"
+    },
+    {
+      "index": 100,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 101,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$1.99"
+    },
+    {
+      "index": 102,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.48x19248192GB100GB BLOCK--25Gbps--$2.85"
+    },
+    {
+      "index": 103,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.48x192"
+    },
+    {
+      "index": 104,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "48"
+    },
+    {
+      "index": 105,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "192GB"
+    },
+    {
+      "index": 106,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 107,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 108,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "25Gbps"
+    },
+    {
+      "index": 109,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 110,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$2.85"
+    },
+    {
+      "index": 111,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.48x24048240GB100GB BLOCK--32Gbps--$2.98"
+    },
+    {
+      "index": 112,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.48x240"
+    },
+    {
+      "index": 113,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "48"
+    },
+    {
+      "index": 114,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "240GB"
+    },
+    {
+      "index": 115,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 116,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 117,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32Gbps"
+    },
+    {
+      "index": 118,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 119,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$2.98"
+    },
+    {
+      "index": 120,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.64x25664256GB100GB BLOCK--25Gbps--$3.80"
+    },
+    {
+      "index": 121,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.64x256"
+    },
+    {
+      "index": 122,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "64"
+    },
+    {
+      "index": 123,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "256GB"
+    },
+    {
+      "index": 124,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 125,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 126,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "25Gbps"
+    },
+    {
+      "index": 127,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 128,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$3.80"
+    },
+    {
+      "index": 129,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.64x32064320GB100GB BLOCK--32Gbps--$3.97"
+    },
+    {
+      "index": 130,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.64x320"
+    },
+    {
+      "index": 131,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "64"
+    },
+    {
+      "index": 132,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "320GB"
+    },
+    {
+      "index": 133,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 134,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 135,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32Gbps"
+    },
+    {
+      "index": 136,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 137,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$3.97"
+    },
+    {
+      "index": 138,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.96x38496384GB100GB BLOCK--25Gbps--$5.68"
+    },
+    {
+      "index": 139,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.96x384"
+    },
+    {
+      "index": 140,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "96"
+    },
+    {
+      "index": 141,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "384GB"
+    },
+    {
+      "index": 142,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 143,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 144,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "25Gbps"
+    },
+    {
+      "index": 145,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 146,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$5.68"
+    },
+    {
+      "index": 147,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.96x48096480GB100GB BLOCK--32Gbps--$5.94"
+    },
+    {
+      "index": 148,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.96x480"
+    },
+    {
+      "index": 149,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "96"
+    },
+    {
+      "index": 150,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "480GB"
+    },
+    {
+      "index": 151,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 152,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 153,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32Gbps"
+    },
+    {
+      "index": 154,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 155,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$5.94"
+    },
+    {
+      "index": 156,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.128x512128512GB100GB BLOCK--25Gbps--$7.57"
+    },
+    {
+      "index": 157,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx2.128x512"
+    },
+    {
+      "index": 158,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "128"
+    },
+    {
+      "index": 159,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "512GB"
+    },
+    {
+      "index": 160,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 161,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 162,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "25Gbps"
+    },
+    {
+      "index": 163,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 164,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$7.57"
+    },
+    {
+      "index": 165,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.128x640128640GB100GB BLOCK--32Gbps--$7.92"
+    },
+    {
+      "index": 166,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.128x640"
+    },
+    {
+      "index": 167,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "128"
+    },
+    {
+      "index": 168,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "640GB"
+    },
+    {
+      "index": 169,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 170,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 171,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32Gbps"
+    },
+    {
+      "index": 172,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 173,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$7.92"
+    },
+    {
+      "index": 174,
+      "classes": "cds--structured-list-row",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.176x880176880GB100GB BLOCK--32Gbps--$10.88"
+    },
+    {
+      "index": 175,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "bx3d.176x880"
+    },
+    {
+      "index": 176,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "176"
+    },
+    {
+      "index": 177,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "880GB"
+    },
+    {
+      "index": 178,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "100GB BLOCK"
+    },
+    {
+      "index": 179,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 180,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "32Gbps"
+    },
+    {
+      "index": 181,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "--"
+    },
+    {
+      "index": 182,
+      "classes": "cds--structured-list-td",
+      "id": "",
+      "row_count": 0,
+      "first_row_cells": [],
+      "sample_text": "$10.88"
+    }
+  ],
+  "tables": [],
+  "divs_with_prices": [
+    {
+      "tag": "HTML",
+      "classes": "",
+      "text": ".truste_caIcon_display {display: block !important;}@font-face {font-family: \"Source Sans Pro\";src: u",
+      "parent_tag": null,
+      "parent_classes": null,
+      "context_text": ".truste_caIcon_display {display: block !important;}@font-face {font-family: \"Source Sans Pro\";src: url(https://consent.trustarc.com/get?name=SourceSansPro-Regular.ttf) format(\"truetype\"),url(https://consent.trustarc.com/get?name=SourceSansPro-Regular.woff) format(\"woff\"),url(https://consent.trustarc"
+    },
+    {
+      "tag": "MAIN",
+      "classes": "",
+      "text": "Focus sentinelCloseSomething went wrongTry waiting a few minutes and perform the action again to see",
+      "parent_tag": "BODY",
+      "parent_classes": "",
+      "context_text": ".truste_caIcon_display {display: block !important;}@font-face {font-family: \"Source Sans Pro\";src: url(https://consent.trustarc.com/get?name=SourceSansPro-Regular.ttf) format(\"truetype\"),url(https://consent.trustarc.com/get?name=SourceSansPro-Regular.woff) format(\"woff\"),url(https://consent.trustarc"
+    },
+    {
+      "tag": "DIV",
+      "classes": "cds--tab-content cds--tab-content--interactive",
+      "text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy a",
+      "parent_tag": "DIV",
+      "parent_classes": "cpc--layout armada-catalog cpc--provision-page-layout armada-catalog--without-order-summary cds--grid cds--grid--full-width",
+      "context_text": "Focus sentinelCloseSomething went wrongTry waiting a few minutes and perform the action again to see if the problem persists. If so, check the status page to see if something else is going on. If you're still experiencing an issue reach out to support for help.ID: 20251220T121605845Z-500Focus sentin"
+    },
+    {
+      "tag": "DIV",
+      "classes": "armada-catalog-content",
+      "text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy a",
+      "parent_tag": "DIV",
+      "parent_classes": "cds--tab-content cds--tab-content--interactive",
+      "context_text": "Focus sentinelCloseSomething went wrongTry waiting a few minutes and perform the action again to see if the problem persists. If so, check the status page to see if something else is going on. If you're still experiencing an issue reach out to support for help.ID: 20251220T121605845Z-500Focus sentin"
+    },
+    {
+      "tag": "DIV",
+      "classes": "armada-catalog-create cluster-create-widget",
+      "text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy a",
+      "parent_tag": "DIV",
+      "parent_classes": "armada-catalog-content",
+      "context_text": "ContainersCluster managementClustersKubernetes ServiceAuthor: IBMDocsAPI docsCreatePricingAboutOrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy and secure hybrid workloads with developer-focused tools and integrations.IBM Kubernetes ServiceAutomate d"
+    },
+    {
+      "tag": "DIV",
+      "classes": "cds--grid",
+      "text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy a",
+      "parent_tag": "DIV",
+      "parent_classes": "armada-catalog-create cluster-create-widget",
+      "context_text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy and secure hybrid workloads with developer-focused tools and integrations.IBM Kubernetes ServiceAutomate deployments and manage your containerized apps in a native Kubernetes experience.InfrastructureC"
+    },
+    {
+      "tag": "DIV",
+      "classes": "cds--row cds--row--condensed",
+      "text": "bx2.4x16 | Virtual - shared | x86-644vCPUs16GBMemory8GbpsNetwork100GBPrimary storageNoneSecondary st",
+      "parent_tag": "DIV",
+      "parent_classes": "create-section",
+      "context_text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy and secure hybrid workloads with developer-focused tools and integrations.IBM Kubernetes ServiceAutomate deployments and manage your containerized apps in a native Kubernetes experience.InfrastructureC"
+    },
+    {
+      "tag": "DIV",
+      "classes": "cds--col-sm-4 cds--col-md-8 cds--col-lg-8",
+      "text": "bx2.4x16 | Virtual - shared | x86-644vCPUs16GBMemory8GbpsNetwork100GBPrimary storageNoneSecondary st",
+      "parent_tag": "DIV",
+      "parent_classes": "cds--row cds--row--condensed",
+      "context_text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy and secure hybrid workloads with developer-focused tools and integrations.IBM Kubernetes ServiceAutomate deployments and manage your containerized apps in a native Kubernetes experience.InfrastructureC"
+    },
+    {
+      "tag": "DIV",
+      "classes": "cds--tile armada--flavor-tile",
+      "text": "bx2.4x16 | Virtual - shared | x86-644vCPUs16GBMemory8GbpsNetwork100GBPrimary storageNoneSecondary st",
+      "parent_tag": "DIV",
+      "parent_classes": "cds--col-sm-4 cds--col-md-8 cds--col-lg-8",
+      "context_text": "Worker poolSet up a worker pool with the flavor and number of worker nodes that you want to run your first workload. At any time later, you can add more worker pools with different flavors, or resize your worker pools to fit the resource needs of your workloads.bx2.4x16 | Virtual - shared | x86-644v"
+    },
+    {
+      "tag": "DIV",
+      "classes": "",
+      "text": "bx2.4x16 | Virtual - shared | x86-644vCPUs16GBMemory8GbpsNetwork100GBPrimary storageNoneSecondary st",
+      "parent_tag": "DIV",
+      "parent_classes": "cds--tile armada--flavor-tile",
+      "context_text": "bx2.4x16 | Virtual - shared | x86-644vCPUs16GBMemory8GbpsNetwork100GBPrimary storageNoneSecondary storage$0.30/hrCostChange flavorWorker nodes per zonex 3 zones= 9 worker nodes total"
+    },
+    {
+      "tag": "DIV",
+      "classes": "flavor-tile-content",
+      "text": "100GBPrimary storageNoneSecondary storage$0.30/hrCost",
+      "parent_tag": "DIV",
+      "parent_classes": "",
+      "context_text": "bx2.4x16 | Virtual - shared | x86-644vCPUs16GBMemory8GbpsNetwork100GBPrimary storageNoneSecondary storage$0.30/hrCostChange flavor"
+    },
+    {
+      "tag": "DIV",
+      "classes": "cds--col",
+      "text": "$0.30/hrCost",
+      "parent_tag": "DIV",
+      "parent_classes": "flavor-tile-content",
+      "context_text": "bx2.4x16 | Virtual - shared | x86-644vCPUs16GBMemory8GbpsNetwork100GBPrimary storageNoneSecondary storage$0.30/hrCostChange flavor"
+    },
+    {
+      "tag": "DIV",
+      "classes": "flavorValueTop",
+      "text": "$0.30/hr",
+      "parent_tag": "DIV",
+      "parent_classes": "cds--col",
+      "context_text": "bx2.4x16 | Virtual - shared | x86-644vCPUs16GBMemory8GbpsNetwork100GBPrimary storageNoneSecondary storage$0.30/hrCost"
+    },
+    {
+      "tag": "SECTION",
+      "classes": "cpc--order-summary",
+      "text": "SummarySelect a CountryUnited StatesOpen menuKubernetes cluster9Worker nodes$2.73/hrbx2.4x16 - 4 vCP",
+      "parent_tag": "DIV",
+      "parent_classes": "armada-catalog-create cluster-create-widget",
+      "context_text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy and secure hybrid workloads with developer-focused tools and integrations.IBM Kubernetes ServiceAutomate deployments and manage your containerized apps in a native Kubernetes experience.InfrastructureC"
+    },
+    {
+      "tag": "DIV",
+      "classes": "cpc--order-summary__content cpc--order-summary__g-90-accordion",
+      "text": "Kubernetes cluster9Worker nodes$2.73/hrbx2.4x16 - 4 vCPUs 16GB RAMVirtual - sharedx86-64",
+      "parent_tag": "SECTION",
+      "parent_classes": "cpc--order-summary",
+      "context_text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy and secure hybrid workloads with developer-focused tools and integrations.IBM Kubernetes ServiceAutomate deployments and manage your containerized apps in a native Kubernetes experience.InfrastructureC"
+    },
+    {
+      "tag": "UL",
+      "classes": "cpc--order-summary__list cpc--order-summary__list--left-pad",
+      "text": "Kubernetes cluster9Worker nodes$2.73/hrbx2.4x16 - 4 vCPUs 16GB RAMVirtual - sharedx86-64",
+      "parent_tag": "DIV",
+      "parent_classes": "cpc--order-summary__content cpc--order-summary__g-90-accordion",
+      "context_text": "OrchestratorChoose the orchestration platform for your cluster.OrchestratorRed Hat OpenShiftDeploy and secure hybrid workloads with developer-focused tools and integrations.IBM Kubernetes ServiceAutomate deployments and manage your containerized apps in a native Kubernetes experience.InfrastructureC"
+    },
+    {
+      "tag": "LI",
+      "classes": "cpc--order-summary__row cpc--order-summary__accordion cpc--order-summary__row--nest",
+      "text": "Kubernetes cluster9Worker nodes$2.73/hrbx2.4x16 - 4 vCPUs 16GB RAMVirtual - sharedx86-64",
+      "parent_tag": "UL",
+      "parent_classes": "cpc--order-summary__list cpc--order-summary__list--left-pad",
+      "context_text": "SummarySelect a CountryUnited StatesOpen menuKubernetes cluster9Worker nodes$2.73/hrbx2.4x16 - 4 vCPUs 16GB RAMVirtual - sharedx86-64Total estimated cost$1,995.57/moAdditional charges for networking and bandwidth might apply.Actual monthly total will vary with tiered pricing.Already have an account?"
+    },
+    {
+      "tag": "UL",
+      "classes": "cpc--order-summary__list",
+      "text": "9Worker nodes$2.73/hrbx2.4x16 - 4 vCPUs 16GB RAMVirtual - sharedx86-64",
+      "parent_tag": "LI",
+      "parent_classes": "cpc--order-summary__row cpc--order-summary__accordion cpc--order-summary__row--nest",
+      "context_text": "Kubernetes cluster9Worker nodes$2.73/hrbx2.4x16 - 4 vCPUs 16GB RAMVirtual - sharedx86-64"
+    },
+    {
+      "tag": "LI",
+      "classes": "cpc--order-summary__row cpc--order-summary__accordion",
+      "text": "9Worker nodes$2.73/hrbx2.4x16 - 4 vCPUs 16GB RAMVirtual - sharedx86-64",
+      "parent_tag": "UL",
+      "parent_classes": "cpc--order-summary__list",
+      "context_text": "Kubernetes cluster9Worker nodes$2.73/hrbx2.4x16 - 4 vCPUs 16GB RAMVirtual - sharedx86-64"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "cpc--order-summary__item-value",
+      "text": "$2.73/hr",
+      "parent_tag": "LI",
+      "parent_classes": "cpc--order-summary__row cpc--order-summary__accordion",
+      "context_text": "Kubernetes cluster9Worker nodes$2.73/hrbx2.4x16 - 4 vCPUs 16GB RAMVirtual - sharedx86-64"
+    }
+  ]
+}

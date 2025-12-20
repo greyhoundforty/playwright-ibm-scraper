@@ -1,0 +1,101 @@
+{
+  "filters_heading": {
+    "text": "Filters",
+    "parent_classes": ""
+  },
+  "filter_controls": [
+    {
+      "type": "dropdowns",
+      "count": 10,
+      "items": [
+        {
+          "tag": "BUTTON",
+          "name": null,
+          "options": []
+        },
+        {
+          "tag": "UL",
+          "name": null,
+          "options": []
+        },
+        {
+          "tag": "BUTTON",
+          "name": null,
+          "options": []
+        },
+        {
+          "tag": "UL",
+          "name": null,
+          "options": []
+        },
+        {
+          "tag": "BUTTON",
+          "name": null,
+          "options": []
+        },
+        {
+          "tag": "UL",
+          "name": null,
+          "options": []
+        },
+        {
+          "tag": "BUTTON",
+          "name": null,
+          "options": []
+        },
+        {
+          "tag": "UL",
+          "name": null,
+          "options": []
+        },
+        {
+          "tag": "BUTTON",
+          "name": null,
+          "options": []
+        },
+        {
+          "tag": "UL",
+          "name": null,
+          "options": []
+        }
+      ]
+    },
+    {
+      "type": "checkboxes",
+      "count": 0,
+      "items": []
+    },
+    {
+      "type": "radios",
+      "count": 0,
+      "items": []
+    },
+    {
+      "type": "buttons",
+      "count": 5,
+      "items": [
+        {
+          "text": "Dallas (us-south)Open menu",
+          "classes": "cds--list-box__field"
+        },
+        {
+          "text": "United StatesOpen menu",
+          "classes": "cds--list-box__field"
+        },
+        {
+          "text": "VPCOpen menu",
+          "classes": "cds--list-box__field"
+        },
+        {
+          "text": "Virtual - sharedOpen menu",
+          "classes": "cds--list-box__field"
+        },
+        {
+          "text": "BalancedOpen menu",
+          "classes": "cds--list-box__field"
+        }
+      ]
+    }
+  ],
+  "use_case_tiles": []
+}

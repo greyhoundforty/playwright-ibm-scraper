@@ -12,7 +12,7 @@ import logging
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 from playwright.async_api import async_playwright, Page, TimeoutError as PlaywrightTimeoutError
 import pandas as pd
@@ -288,6 +288,70 @@ class IBMCloudPricingScraper:
                 const operating_systems = [];
                 const debugInfo = { sectionsFound: [], tablesFound: 0, rowsPerTable: [], totalRowsProcessed: 0, filteredOut: 0 };
 
+                // Helper function to detect and split tiered pricing
+                function splitTieredPricing(item) {
+                    const text = item.hourly_cost || '';
+
+                    // Check if this looks like tiered pricing (multiple $ amounts)
+                    const priceMatches = text.match(/\\$\\d+\\.\\d+/g);
+                    if (!priceMatches || priceMatches.length <= 1) {
+                        // Single price or no price - return as is
+                        return [item];
+                    }
+
+                    // Multiple prices detected - try to split into tiers
+                    // Pattern: "$0.017 per vCPU for profile with 1-8 vCPUs$0.011 per vCPU for profile with 9-127 vCPUs..."
+                    const tierPattern = /(\\$\\d+\\.\\d+)\\s*([^$]+?)(?=\\$|$)/g;
+                    const tiers = [];
+                    let match;
+
+                    while ((match = tierPattern.exec(text)) !== null) {
+                        const cost = match[1]; // e.g., "$0.017"
+                        const description = match[2].trim(); // e.g., "per vCPU for profile with 1-8 vCPUs"
+
+                        // Try to extract vCPU range from description
+                        let tierLabel = '';
+                        let vcpuRange = '';
+
+                        // Pattern 1: "with 1-8 vCPUs" or "with 9-127 vCPUs"
+                        const rangeMatch = description.match(/with\\s+(\\d+-\\d+)\\s*vCPUs?/i);
+                        if (rangeMatch) {
+                            vcpuRange = rangeMatch[1] + ' vCPUs';
+                            tierLabel = ` (${vcpuRange})`;
+                        }
+                        // Pattern 2: "with more than 127 vCPUs" or "with more than 4 vCPUs"
+                        else {
+                            const moreThanMatch = description.match(/more than\\s+(\\d+)\\s*vCPUs?/i);
+                            if (moreThanMatch) {
+                                vcpuRange = moreThanMatch[1] + '+ vCPUs';
+                                tierLabel = ` (${vcpuRange})`;
+                            }
+                        }
+
+                        // Pattern 3: "with 1-2 vCPUs" or "with 3-4 vCPUs" (for SUSE instance-based)
+                        if (!vcpuRange) {
+                            const instanceMatch = description.match(/instance\\s+with\\s+(\\d+-\\d+|more than \\d+)\\s*vCPUs?/i);
+                            if (instanceMatch) {
+                                vcpuRange = instanceMatch[1].includes('more than') ?
+                                    instanceMatch[1].match(/\\d+/)[0] + '+ vCPUs' :
+                                    instanceMatch[1] + ' vCPUs';
+                                tierLabel = ` (${vcpuRange})`;
+                            }
+                        }
+
+                        tiers.push({
+                            ...item,
+                            name: item.name + tierLabel,
+                            hourly_cost: cost,
+                            description: description,
+                            vcpu_range: vcpuRange,
+                            tier_description: description
+                        });
+                    }
+
+                    return tiers.length > 0 ? tiers : [item];
+                }
+
                 // Find all sections/tables on the page
                 const allElements = document.querySelectorAll('*');
                 let currentSection = 'unknown';
@@ -400,6 +464,8 @@ class IBMCloudPricingScraper:
                                 vcpu: '',
                                 ram: '',
                                 storage: '',
+                                network: '',
+                                gpu: '',
                                 hourly_cost: '',
                                 description: '',
                                 raw_data: cellTexts
@@ -408,8 +474,28 @@ class IBMCloudPricingScraper:
                             // Try to intelligently parse cells
                             cellTexts.forEach((text, idx) => {
                                 // Name (usually first cell)
+                                // Clean up names by removing metadata
                                 if (idx === 0 && text && !item.name) {
-                                    item.name = text;
+                                    let cleanName = text;
+
+                                    // For profile items: Extract just the profile name (e.g., bx2-4x16, cxf-2x4)
+                                    // Pattern: starts with letters/numbers, has format like prefix-vCPUxRAM
+                                    const profileMatch = cleanName.match(/^([a-z0-9]+-\d+x\d+)/i);
+                                    if (profileMatch) {
+                                        cleanName = profileMatch[1];
+                                    } else {
+                                        // Fallback: clean up OS names and other items
+                                        // Remove "Charge unit name" and everything after it
+                                        cleanName = cleanName.replace(/Charge unit name.*$/i, '').trim();
+                                        // Remove "Plan ID..." text
+                                        cleanName = cleanName.replace(/Plan ID.*$/i, '').trim();
+                                        // Remove "Copy to clipboard" text
+                                        cleanName = cleanName.replace(/Copy to clipboard/gi, '').trim();
+                                        // Remove "Metric" text
+                                        cleanName = cleanName.replace(/Metric/gi, '').trim();
+                                    }
+
+                                    item.name = cleanName;
                                 }
                                 // vCPU (contains just numbers or pattern like "2 vCPU" or "4")
                                 else if (text.match(/^\d+\s*(vCPU)?$/i) && !item.vcpu) {
@@ -419,11 +505,26 @@ class IBMCloudPricingScraper:
                                 else if (text.match(/^\d+(\.\d+)?\s*(GB|GiB|GiB RAM|GB RAM)/i) && !item.ram) {
                                     item.ram = text;
                                 }
-                                // Storage (contains "GB" or "TB" with possible "SAN" or "Local")
+                                // GPU info (contains GPU vendor/model names)
+                                // Examples: "1 x NVIDIA A100 80 GB", "8 x NVIDIA H100 80 GB", "8 x Intel Gaudi3 128 GB"
+                                else if (text.match(/NVIDIA|Tesla|Intel.*Gaudi|AMD.*Instinct/i) && text.match(/\d+\s*x/i) && !item.gpu) {
+                                    item.gpu = text;
+                                }
+                                // Instance storage (contains "x" followed by GB/TB, but NOT GPU vendor names)
+                                // Examples: "8 x 3200 GB", "8 x 7680 GB"
+                                else if (text.match(/\d+\s*x\s*\d+\s*(GB|TB)/i) && !text.match(/NVIDIA|Tesla|Intel.*Gaudi|AMD.*Instinct/i) && !item.storage) {
+                                    item.storage = text;
+                                }
+                                // Network bandwidth (contains "Gbps") - goes in network field, NOT storage
+                                else if (text.match(/\d+\s*Gbps/i) && !item.network) {
+                                    item.network = text;
+                                }
+                                // Regular storage (contains "GB" or "TB" with possible "SAN" or "Local")
                                 else if ((text.match(/\d+\s*(GB|TB)/i) || text.match(/SAN|Local/i)) && !item.storage) {
                                     item.storage = text;
                                 }
                                 // Hourly cost (contains $ and decimal like "$0.053")
+                                // Store full text that might contain tiered pricing
                                 else if (text.match(/\\$\\d+\\.\\d+/) && !item.hourly_cost) {
                                     item.hourly_cost = text;
                                 }
@@ -431,7 +532,7 @@ class IBMCloudPricingScraper:
                                 else if (text.match(/Balanced|Compute|Memory|Storage|GPU/i) && !item.family) {
                                     item.family = text;
                                 }
-                                // Description (longer text fields)
+                                // Description (longer text fields, but only if not already categorized above)
                                 else if (text.length > 10 && !item.description) {
                                     item.description = text;
                                 }
@@ -464,18 +565,38 @@ class IBMCloudPricingScraper:
                             }
 
                             // Add to appropriate category
+                            // For operating_systems and additional charges, check for tiered pricing
                             if (tableSection === 'profiles') {
+                                // Detect flex profiles: names ending with 'f-' followed by vCPUxRAM pattern
+                                // Examples: nxf-2x1, cxf-2x4, bxf-2x8, mxf-4x16, etc.
+                                if (item.name.match(/[a-z]+f-\d+x\d+$/i) && !item.family) {
+                                    item.family = 'Flex';
+                                    console.log(`Detected flex profile: ${item.name}`);
+                                }
+
                                 profiles.push(item);
                                 console.log(`Added profile: ${item.name}`);
                             } else if (tableSection === 'additional') {
-                                additional.push(item);
-                                console.log(`Added additional charge: ${item.name}`);
+                                // Check for tiered pricing in additional charges
+                                const items = splitTieredPricing(item);
+                                items.forEach(i => {
+                                    additional.push(i);
+                                    console.log(`Added additional charge: ${i.name}`);
+                                });
                             } else if (tableSection === 'operating_systems') {
-                                operating_systems.push(item);
-                                console.log(`Added OS item: ${item.name}`);
+                                // Check for tiered pricing in OS items (Red Hat, SUSE, etc.)
+                                const items = splitTieredPricing(item);
+                                items.forEach(i => {
+                                    operating_systems.push(i);
+                                    console.log(`Added OS item: ${i.name}`);
+                                });
                             } else if (tableSection === 'storage') {
-                                storage.push(item);
-                                console.log(`Added storage item: ${item.name}`);
+                                // Check for tiered pricing in storage items
+                                const items = splitTieredPricing(item);
+                                items.forEach(i => {
+                                    storage.push(i);
+                                    console.log(`Added storage item: ${i.name}`);
+                                });
                             }
                         } catch (e) {
                             console.error('Error extracting item:', e);
@@ -650,8 +771,8 @@ def save_to_excel(data: Dict[str, List[Dict[str, Any]]], output_file: str = "ibm
             df_profiles = pd.DataFrame(profiles)
             df_profiles['last_updated'] = timestamp
 
-            # Reorder columns
-            column_order = ['name', 'family', 'vcpu', 'ram', 'storage', 'hourly_cost', 'last_updated']
+            # Reorder columns - include network and gpu columns
+            column_order = ['name', 'family', 'vcpu', 'ram', 'storage', 'network', 'gpu', 'hourly_cost', 'last_updated']
             existing_columns = [col for col in column_order if col in df_profiles.columns]
             other_columns = [col for col in df_profiles.columns if col not in column_order and col != 'raw_data']
             df_profiles = df_profiles[existing_columns + other_columns]
@@ -664,8 +785,8 @@ def save_to_excel(data: Dict[str, List[Dict[str, Any]]], output_file: str = "ibm
             df_additional = pd.DataFrame(additional)
             df_additional['last_updated'] = timestamp
 
-            # Reorder columns
-            column_order = ['name', 'description', 'hourly_cost', 'last_updated']
+            # Reorder columns - include vcpu_range and tier_description for tiered pricing
+            column_order = ['name', 'vcpu_range', 'hourly_cost', 'tier_description', 'description', 'last_updated']
             existing_columns = [col for col in column_order if col in df_additional.columns]
             other_columns = [col for col in df_additional.columns if col not in column_order and col != 'raw_data']
             df_additional = df_additional[existing_columns + other_columns]
@@ -678,8 +799,8 @@ def save_to_excel(data: Dict[str, List[Dict[str, Any]]], output_file: str = "ibm
             df_storage = pd.DataFrame(storage)
             df_storage['last_updated'] = timestamp
 
-            # Reorder columns
-            column_order = ['name', 'storage', 'description', 'hourly_cost', 'last_updated']
+            # Reorder columns - include vcpu_range and tier_description for tiered pricing
+            column_order = ['name', 'storage', 'vcpu_range', 'hourly_cost', 'tier_description', 'description', 'last_updated']
             existing_columns = [col for col in column_order if col in df_storage.columns]
             other_columns = [col for col in df_storage.columns if col not in column_order and col != 'raw_data']
             df_storage = df_storage[existing_columns + other_columns]
@@ -692,8 +813,8 @@ def save_to_excel(data: Dict[str, List[Dict[str, Any]]], output_file: str = "ibm
             df_os = pd.DataFrame(operating_systems)
             df_os['last_updated'] = timestamp
 
-            # Reorder columns
-            column_order = ['name', 'description', 'hourly_cost', 'last_updated']
+            # Reorder columns - include vcpu_range and tier_description for tiered pricing
+            column_order = ['name', 'vcpu_range', 'hourly_cost', 'tier_description', 'description', 'last_updated']
             existing_columns = [col for col in column_order if col in df_os.columns]
             other_columns = [col for col in df_os.columns if col not in column_order and col != 'raw_data']
             df_os = df_os[existing_columns + other_columns]
@@ -790,7 +911,7 @@ async def main(
 
 async def scrape_all_regions(
     geography: str = "na",
-    regions: list = None,
+    regions: Optional[List[str]] = None,
     family: str = "all",
     headless: bool = True
 ):
