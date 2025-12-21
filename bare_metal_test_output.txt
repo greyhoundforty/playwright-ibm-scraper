@@ -1,0 +1,48 @@
+2025-12-21 10:15:20,420 - INFO - Starting IBM Cloud Bare Metal Server pricing scraper...
+2025-12-21 10:15:20,598 - INFO - Launching browser...
+2025-12-21 10:15:20,980 - INFO - 
+============================================================
+2025-12-21 10:15:20,980 - INFO - Processing Geography: Asia Pacific (ap)
+2025-12-21 10:15:20,980 - INFO - ============================================================
+2025-12-21 10:15:20,980 - INFO - Navigating to https://cloud.ibm.com/infrastructure/provision/bm...
+2025-12-21 10:15:21,128 - ERROR - Error during scraping: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://cloud.ibm.com/infrastructure/provision/bm
+Call log:
+navigating to "https://cloud.ibm.com/infrastructure/provision/bm", waiting until "load"
+
+2025-12-21 10:15:21,334 - INFO - Error screenshot saved: screenshots/bare_metal_error.png
+2025-12-21 10:15:21,351 - INFO - Browser closed
+Traceback (most recent call last):
+  File "/Users/ryan/claude-projects/playwright-ibm-scraper/bare_metal_scraper.py", line 445, in <module>
+    asyncio.run(main(output_file=output_file, headless=headless))
+  File "/Users/ryan/.local/share/mise/installs/python/3.12.11/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/ryan/.local/share/mise/installs/python/3.12.11/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ryan/.local/share/mise/installs/python/3.12.11/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/ryan/claude-projects/playwright-ibm-scraper/bare_metal_scraper.py", line 404, in main
+    servers = await scraper.scrape_all_geographies()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ryan/claude-projects/playwright-ibm-scraper/bare_metal_scraper.py", line 74, in scrape_all_geographies
+    await self._navigate_to_page()
+  File "/Users/ryan/claude-projects/playwright-ibm-scraper/bare_metal_scraper.py", line 140, in _navigate_to_page
+    await self.page.goto(
+  File "/Users/ryan/claude-projects/playwright-ibm-scraper/.venv/lib/python3.12/site-packages/playwright/async_api/_generated.py", line 8969, in goto
+    await self._impl_obj.goto(
+  File "/Users/ryan/claude-projects/playwright-ibm-scraper/.venv/lib/python3.12/site-packages/playwright/_impl/_page.py", line 553, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ryan/claude-projects/playwright-ibm-scraper/.venv/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 145, in goto
+    await self._channel.send("goto", locals_to_params(locals()))
+  File "/Users/ryan/claude-projects/playwright-ibm-scraper/.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 59, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ryan/claude-projects/playwright-ibm-scraper/.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 520, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://cloud.ibm.com/infrastructure/provision/bm
+Call log:
+navigating to "https://cloud.ibm.com/infrastructure/provision/bm", waiting until "load"
+
