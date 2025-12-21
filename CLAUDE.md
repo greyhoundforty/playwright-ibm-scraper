@@ -1,5 +1,105 @@
 # Development Notes
 
+## 2025-12-21 - Complete IKS/ROKS Scraper & Pricing Calculator Implementation
+
+### Overview
+Completed end-to-end implementation of Kubernetes/OpenShift worker node pricing scraper and interactive Excel pricing calculator for both VPC and K8s resources.
+
+### What Was Accomplished
+
+#### 1. Kubernetes Pricing Scraper (Production Ready)
+**Files Created:**
+- `k8s_scraper.py` (375 lines) - Single use case scraper
+- `scrape_all_k8s_use_cases.py` (280 lines) - Multi-use-case with deduplication
+- `k8s_config.py` (90 lines) - Configuration and worker node family mappings
+- `K8S_README.md` (300+ lines) - Comprehensive documentation
+
+**Key Features:**
+- Scrapes 5 use cases: Balanced, Additional storage, GPU, RAM intensive, Data intensive
+- Total scraped: 111 worker nodes → 62 unique flavors after deduplication
+- Tracks which use cases each flavor appears in (e.g., "Balanced, RAM intensive")
+- Auto-detects 8 worker node families from flavor prefix (bx2, cx3d, mx3d, ox2, gx3, etc.)
+- Excel export with IBM Blue headers and professional formatting
+
+**Critical Success: Adaptive Dropdown Detection**
+- Initial attempts failed (use case tiles, generic selectors, position-based selection)
+- Final working approach: Keyword-based detection searches all dropdowns for use case text
+- Pattern works regardless of dropdown order or current selection state
+
+#### 2. Interactive Pricing Calculator
+**Files Created:**
+- `create_pricing_calculator.py` (400+ lines) - Calculator generation script
+- `ibm_cloud_pricing_calculator.xlsx` - Final deliverable
+- `CALCULATOR_GUIDE.md` - Complete user guide
+
+**Calculator Sheets:**
+- **VPC Calculator**: Dropdown for 194 profiles, quantity input, dropdown for 20 OS options with tiered pricing
+- **IKS Calculator**: Dropdown for 62 worker flavors, base pool + 5 additional pools, min 1 node/zone, default 3 zones
+- **ROKS Calculator**: Same as IKS but enforces min 2 nodes/zone (OpenShift requirement)
+- **3 Hidden Data Sheets**: _VPC_Profiles (194 rows), _OS_Pricing (20 rows), _Worker_Nodes (62 rows)
+
+**Excel Features:**
+- Data validation dropdowns prevent invalid selections
+- INDEX-MATCH formulas auto-calculate pricing based on selections
+- OS pricing: per-vCPU cost × profile vCPU count × quantity
+- Worker nodes: hourly cost × nodes per zone × zones × worker pools
+- Automatic monthly estimates (730 hours)
+- IBM Blue headers (#366092) with professional formatting
+
+#### 3. Prompt Extraction Documentation
+**Files Created:**
+- `.prompt-extraction/k8s-scraper-summary.md` (11 KB) - Complete technical documentation
+- `.prompt-extraction/QUICK_START.md` (1.9 KB) - Quick reference for next agent
+
+**Documentation Covers:**
+- What was accomplished (K8s scraper, deduplication, calculator)
+- What worked (keyword-based dropdown detection, family detection)
+- What didn't work (use case tiles, generic selectors, position-based selection)
+- Technical details (page structure, selectors, wait times, formulas)
+- Next steps and troubleshooting
+
+### Results Summary
+
+**VPC Pricing:**
+- 194 server profiles across 3 sheets (Profile Family, Operating Systems, Storage)
+- 20 OS options with tiered pricing properly split (3 tiers each for RHEL, SUSE)
+- All profiles with clean names, GPU info, network bandwidth separated
+
+**K8s Pricing:**
+- 62 unique worker node flavors (from 111 total across all use cases)
+- Use case tracking: "Balanced, RAM intensive" for cross-category flavors
+- 8 families detected: bx2, bx3d, cx3d, mx3d, ox2, gx3, etc.
+
+**Pricing Calculator:**
+- VPC: Calculate instance + OS costs with quantity
+- IKS: Calculate cluster costs with multiple worker pools (min 1 node/zone)
+- ROKS: Calculate OpenShift costs with HA configuration (min 2 nodes/zone)
+- All formulas validated and working
+
+### Usage
+
+**Update Pricing Data:**
+```bash
+python scraper.py                        # VPC pricing
+python scrape_all_k8s_use_cases.py       # K8s pricing (all use cases)
+python create_pricing_calculator.py      # Regenerate calculator
+```
+
+**Use Calculator:**
+1. Open `ibm_cloud_pricing_calculator.xlsx`
+2. Select profile/flavor from dropdown
+3. Adjust quantity/nodes as needed
+4. View automatic cost calculations (hourly + monthly)
+
+### Status
+✅ All work complete - Production ready
+- VPC scraper: Working with multi-region support
+- K8s scraper: Working with all 5 use cases and deduplication
+- Pricing calculator: Working with all formulas and validations
+- Documentation: Complete with user guides and troubleshooting
+
+---
+
 ## 2025-12-20 - Created Standalone IKS/ROKS Pricing Scraper with Use Case Filters
 
 ### Overview
