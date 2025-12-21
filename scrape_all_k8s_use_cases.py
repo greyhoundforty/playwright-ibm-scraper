@@ -8,7 +8,7 @@ GPU, RAM intensive, Data intensive) and combines them into a single deduplicated
 import asyncio
 import logging
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from playwright.async_api import async_playwright, Page, Browser
 import pandas as pd
 from openpyxl import load_workbook
@@ -67,7 +67,7 @@ async def scrape_use_case(page: Page, use_case_key: str, use_case_display: str) 
                 dropdown_text = await all_dropdowns.nth(i).text_content()
 
                 # Check if this dropdown's text matches any use case keyword
-                if any(keyword in dropdown_text for keyword in use_case_keywords):
+                if dropdown_text and any(keyword in dropdown_text for keyword in use_case_keywords):
                     logger.info(f"Found use case dropdown at position {i}: {dropdown_text}")
                     await all_dropdowns.nth(i).click()
                     await asyncio.sleep(2)
@@ -239,7 +239,7 @@ def detect_family(flavor: str) -> str:
     return 'Unknown'
 
 
-def save_to_excel(data: List[Dict[str, Any]], output_file: str = None):
+def save_to_excel(data: List[Dict[str, Any]], output_file: Optional[str] = None):
     """
     Save deduplicated worker node data to Excel with formatting.
 
@@ -316,7 +316,7 @@ def save_to_excel(data: List[Dict[str, Any]], output_file: str = None):
     logger.info(f"Excel file saved successfully: {output_file}")
 
 
-async def main(output_file: str = None, headless: bool = False):
+async def main(output_file: Optional[str] = None, headless: bool = False):
     """
     Main function to scrape all use cases and deduplicate.
 
@@ -351,9 +351,31 @@ async def main(output_file: str = None, headless: bool = False):
 
 if __name__ == "__main__":
     import sys
+    import os
 
+    # Parse command-line arguments
     output_file = None
-    if len(sys.argv) > 1:
-        output_file = sys.argv[1]
+    headless = None
 
-    asyncio.run(main(output_file=output_file, headless=False))
+    # Parse positional and optional arguments
+    positional_args = []
+    for arg in sys.argv[1:]:
+        if arg in ['--headless', '--no-headless']:
+            headless = (arg == '--headless')
+        else:
+            positional_args.append(arg)
+
+    if len(positional_args) > 0:
+        output_file = positional_args[0]
+
+    # Determine headless mode (priority: CLI flag > env var > default False)
+    if headless is None:
+        env_headless = os.getenv('HEADLESS', '').lower()
+        if env_headless in ['true', '1', 'yes']:
+            headless = True
+        elif env_headless in ['false', '0', 'no']:
+            headless = False
+        else:
+            headless = False  # Default for this script
+
+    asyncio.run(main(output_file=output_file, headless=headless))

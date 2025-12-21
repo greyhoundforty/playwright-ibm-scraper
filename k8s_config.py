@@ -1,9 +1,33 @@
 """
 Configuration for IBM Cloud Kubernetes/OpenShift (IKS/ROKS) pricing scraper.
 """
+from typing import TypedDict, List
+
+class ScraperConfigDict(TypedDict):
+    url: str
+    headless: bool
+    timeout: int
+    page_wait: int
+
+class ExcelConfigDict(TypedDict):
+    output_file: str
+    sheet_name: str
+    column_order: List[str]
+    header_color: str
+    freeze_panes: bool
+
+class LoggingConfigDict(TypedDict):
+    level: str
+    format: str
+
+class ExtractionConfigDict(TypedDict):
+    worker_nodes_heading: str
+    structured_list_tbody: str
+    structured_list_row: str
+    structured_list_cell: str
 
 # Scraper configuration
-SCRAPER_CONFIG = {
+SCRAPER_CONFIG: ScraperConfigDict = {
     'url': 'https://cloud.ibm.com/containers/cluster-management/catalog/pricing',
     'headless': False,  # Set to True for automated runs
     'timeout': 90000,   # 90 seconds for page load
@@ -11,7 +35,7 @@ SCRAPER_CONFIG = {
 }
 
 # Excel output configuration
-EXCEL_CONFIG = {
+EXCEL_CONFIG: ExcelConfigDict = {
     'output_file': 'ibm_cloud_k8s_pricing.xlsx',
     'sheet_name': 'Worker Nodes',
     'column_order': [
@@ -30,13 +54,13 @@ EXCEL_CONFIG = {
 }
 
 # Logging configuration
-LOGGING_CONFIG = {
+LOGGING_CONFIG: LoggingConfigDict = {
     'level': 'INFO',
     'format': '%(asctime)s - %(levelname)s - %(message)s'
 }
 
 # Extraction configuration - CSS selectors
-EXTRACTION_CONFIG = {
+EXTRACTION_CONFIG: ExtractionConfigDict = {
     'worker_nodes_heading': 'h2:has-text("Worker nodes"), h3:has-text("Worker node flavors")',
     'structured_list_tbody': '.cds--structured-list-tbody',
     'structured_list_row': '.cds--structured-list-row',

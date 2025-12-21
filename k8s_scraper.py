@@ -112,6 +112,8 @@ class K8sPricingScraper:
         Args:
             use_case: Use case to select (additional-storage, gpu, ram-intensive, data-intensive)
         """
+        assert self.page is not None, "Page is not initialized"
+
         logger.info(f"Selecting use case filter: {use_case}")
 
         # Map use case parameter to display text
@@ -158,6 +160,8 @@ class K8sPricingScraper:
         Returns:
             List of dictionaries with worker node data
         """
+        assert self.page is not None, "Page is not initialized"
+
         logger.info("Extracting worker node data...")
 
         worker_nodes = await self.page.evaluate("""
@@ -253,7 +257,7 @@ class K8sPricingScraper:
         return 'Unknown'
 
 
-def save_to_excel(data: List[Dict[str, Any]], output_file: str = None):
+def save_to_excel(data: List[Dict[str, Any]], output_file: Optional[str] = None):
     """
     Save worker node data to Excel with formatting.
 
@@ -323,7 +327,7 @@ def save_to_excel(data: List[Dict[str, Any]], output_file: str = None):
     logger.info(f"Excel file saved successfully: {output_file}")
 
 
-async def main(use_case: str = "balanced", output_file: str = None, headless: bool = False):
+async def main(use_case: str = "balanced", output_file: Optional[str] = None, headless: bool = False):
     """
     Main function to run the scraper.
 
@@ -357,18 +361,38 @@ async def main(use_case: str = "balanced", output_file: str = None, headless: bo
 
 if __name__ == "__main__":
     import sys
+    import os
 
     # Parse command-line arguments
     use_case = "balanced"  # default
     output_file = None
+    headless = None
 
-    if len(sys.argv) > 1:
-        use_case = sys.argv[1]
-    if len(sys.argv) > 2:
-        output_file = sys.argv[2]
+    # Parse positional and optional arguments
+    positional_args = []
+    for arg in sys.argv[1:]:
+        if arg in ['--headless', '--no-headless']:
+            headless = (arg == '--headless')
+        else:
+            positional_args.append(arg)
+
+    if len(positional_args) > 0:
+        use_case = positional_args[0]
+    if len(positional_args) > 1:
+        output_file = positional_args[1]
+
+    # Determine headless mode (priority: CLI flag > env var > config)
+    if headless is None:
+        env_headless = os.getenv('HEADLESS', '').lower()
+        if env_headless in ['true', '1', 'yes']:
+            headless = True
+        elif env_headless in ['false', '0', 'no']:
+            headless = False
+        else:
+            headless = SCRAPER_CONFIG['headless']
 
     asyncio.run(main(
         use_case=use_case,
         output_file=output_file,
-        headless=SCRAPER_CONFIG['headless']
+        headless=headless
     ))
