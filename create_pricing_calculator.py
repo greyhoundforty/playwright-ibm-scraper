@@ -23,7 +23,7 @@ def create_calculator_workbook():
     print("\n1. Loading scraped pricing data...")
 
     # Load VPC pricing data
-    vpc_data = pd.read_excel('ibm_cloud_pricing.xlsx', sheet_name=None)
+    vpc_data = pd.read_excel('ibm_cloud_vpc_pricing.xlsx', sheet_name=None)
     vpc_profiles = vpc_data.get('Profile Family', pd.DataFrame())
     vpc_os = vpc_data.get('Operating Systems', pd.DataFrame())
     vpc_storage = vpc_data.get('Storage', pd.DataFrame())
