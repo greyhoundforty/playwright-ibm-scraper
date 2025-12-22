@@ -1,0 +1,259 @@
+name: Scrape IBM Cloud Pricing and Upload to COS
+
+on:
+  # Schedule: Run twice a week (Monday and Thursday at 10:00 UTC)
+  schedule:
+    - cron: '0 10 * * 1,4'  # Monday and Thursday at 10:00 AM UTC
+
+  # Allow manual trigger from GitHub Actions UI
+  workflow_dispatch:
+
+  # Optionally trigger on push to main (for testing)
+  # push:
+  #   branches: [ main ]
+
+jobs:
+  scrape-vpc-pricing:
+    name: Scrape VPC Pricing
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright browsers
+        run: |
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Run VPC scraper (us-south, all profiles)
+        run: |
+          python scraper.py us-south all ibm_cloud_vpc_pricing.xlsx
+        env:
+          PYTHONUNBUFFERED: 1
+
+      - name: Verify VPC output file
+        run: |
+          if [ -f "ibm_cloud_vpc_pricing.xlsx" ]; then
+            echo "✓ VPC pricing file created successfully"
+            ls -lh ibm_cloud_vpc_pricing.xlsx
+          else
+            echo "✗ VPC pricing file not found"
+            exit 1
+          fi
+
+      - name: Upload VPC pricing to IBM COS
+        run: |
+          python upload_to_cos.py \
+            --prefix vpc/ \
+            ibm_cloud_vpc_pricing.xlsx
+        env:
+          IBM_COS_ENDPOINT: ${{ secrets.IBM_COS_ENDPOINT }}
+          IBM_COS_ACCESS_KEY_ID: ${{ secrets.IBM_COS_ACCESS_KEY_ID }}
+          IBM_COS_SECRET_ACCESS_KEY: ${{ secrets.IBM_COS_SECRET_ACCESS_KEY }}
+          IBM_COS_BUCKET_NAME: ${{ secrets.IBM_COS_BUCKET_NAME }}
+
+      - name: Upload VPC artifacts (for debugging)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vpc-pricing-data
+          path: |
+            ibm_cloud_vpc_pricing.xlsx
+            screenshots/*.png
+          retention-days: 7
+
+  scrape-k8s-pricing:
+    name: Scrape K8s Worker Node Pricing
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright browsers
+        run: |
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Run K8s scraper (all use cases)
+        run: |
+          python scrape_all_k8s_use_cases.py
+        env:
+          PYTHONUNBUFFERED: 1
+
+      - name: Verify K8s output file
+        run: |
+          if [ -f "ibm_cloud_k8s_all_use_cases.xlsx" ]; then
+            echo "✓ K8s pricing file created successfully"
+            ls -lh ibm_cloud_k8s_all_use_cases.xlsx
+          else
+            echo "✗ K8s pricing file not found"
+            exit 1
+          fi
+
+      - name: Upload K8s pricing to IBM COS
+        run: |
+          python upload_to_cos.py \
+            --prefix k8s/ \
+            ibm_cloud_k8s_all_use_cases.xlsx
+        env:
+          IBM_COS_ENDPOINT: ${{ secrets.IBM_COS_ENDPOINT }}
+          IBM_COS_ACCESS_KEY_ID: ${{ secrets.IBM_COS_ACCESS_KEY_ID }}
+          IBM_COS_SECRET_ACCESS_KEY: ${{ secrets.IBM_COS_SECRET_ACCESS_KEY }}
+          IBM_COS_BUCKET_NAME: ${{ secrets.IBM_COS_BUCKET_NAME }}
+
+      - name: Upload K8s artifacts (for debugging)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k8s-pricing-data
+          path: |
+            ibm_cloud_k8s_all_use_cases.xlsx
+            screenshots/*.png
+          retention-days: 7
+
+  create-pricing-calculator:
+    name: Create Pricing Calculator
+    runs-on: ubuntu-latest
+    needs: [scrape-vpc-pricing, scrape-k8s-pricing]
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Download VPC pricing from COS
+        run: |
+          python -c "
+          import boto3
+          import os
+          client = boto3.client(
+              's3',
+              endpoint_url=os.getenv('IBM_COS_ENDPOINT'),
+              aws_access_key_id=os.getenv('IBM_COS_ACCESS_KEY_ID'),
+              aws_secret_access_key=os.getenv('IBM_COS_SECRET_ACCESS_KEY')
+          )
+          client.download_file(
+              os.getenv('IBM_COS_BUCKET_NAME'),
+              'vpc/ibm_cloud_vpc_pricing.xlsx',
+              'ibm_cloud_vpc_pricing.xlsx'
+          )
+          print('✓ Downloaded VPC pricing from COS')
+          "
+        env:
+          IBM_COS_ENDPOINT: ${{ secrets.IBM_COS_ENDPOINT }}
+          IBM_COS_ACCESS_KEY_ID: ${{ secrets.IBM_COS_ACCESS_KEY_ID }}
+          IBM_COS_SECRET_ACCESS_KEY: ${{ secrets.IBM_COS_SECRET_ACCESS_KEY }}
+          IBM_COS_BUCKET_NAME: ${{ secrets.IBM_COS_BUCKET_NAME }}
+
+      - name: Download K8s pricing from COS
+        run: |
+          python -c "
+          import boto3
+          import os
+          client = boto3.client(
+              's3',
+              endpoint_url=os.getenv('IBM_COS_ENDPOINT'),
+              aws_access_key_id=os.getenv('IBM_COS_ACCESS_KEY_ID'),
+              aws_secret_access_key=os.getenv('IBM_COS_SECRET_ACCESS_KEY')
+          )
+          client.download_file(
+              os.getenv('IBM_COS_BUCKET_NAME'),
+              'k8s/ibm_cloud_k8s_all_use_cases.xlsx',
+              'ibm_cloud_k8s_all_use_cases.xlsx'
+          )
+          print('✓ Downloaded K8s pricing from COS')
+          "
+        env:
+          IBM_COS_ENDPOINT: ${{ secrets.IBM_COS_ENDPOINT }}
+          IBM_COS_ACCESS_KEY_ID: ${{ secrets.IBM_COS_ACCESS_KEY_ID }}
+          IBM_COS_SECRET_ACCESS_KEY: ${{ secrets.IBM_COS_SECRET_ACCESS_KEY }}
+          IBM_COS_BUCKET_NAME: ${{ secrets.IBM_COS_BUCKET_NAME }}
+
+      - name: Create pricing calculator
+        run: |
+          python create_pricing_calculator.py
+
+      - name: Verify calculator file
+        run: |
+          if [ -f "ibm_cloud_pricing_calculator.xlsx" ]; then
+            echo "✓ Pricing calculator created successfully"
+            ls -lh ibm_cloud_pricing_calculator.xlsx
+          else
+            echo "✗ Pricing calculator not found"
+            exit 1
+          fi
+
+      - name: Upload pricing calculator to IBM COS
+        run: |
+          python upload_to_cos.py \
+            ibm_cloud_pricing_calculator.xlsx
+        env:
+          IBM_COS_ENDPOINT: ${{ secrets.IBM_COS_ENDPOINT }}
+          IBM_COS_ACCESS_KEY_ID: ${{ secrets.IBM_COS_ACCESS_KEY_ID }}
+          IBM_COS_SECRET_ACCESS_KEY: ${{ secrets.IBM_COS_SECRET_ACCESS_KEY }}
+          IBM_COS_BUCKET_NAME: ${{ secrets.IBM_COS_BUCKET_NAME }}
+
+      - name: Upload calculator artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pricing-calculator
+          path: ibm_cloud_pricing_calculator.xlsx
+          retention-days: 30
+
+  notify-completion:
+    name: Notify Completion
+    runs-on: ubuntu-latest
+    needs: [create-pricing-calculator]
+    if: always()
+
+    steps:
+      - name: Check job status
+        run: |
+          echo "VPC Scraping: ${{ needs.scrape-vpc-pricing.result }}"
+          echo "K8s Scraping: ${{ needs.scrape-k8s-pricing.result }}"
+          echo "Calculator Creation: ${{ needs.create-pricing-calculator.result }}"
+
+          if [ "${{ needs.create-pricing-calculator.result }}" == "success" ]; then
+            echo "✓ All jobs completed successfully"
+            exit 0
+          else
+            echo "✗ Some jobs failed"
+            exit 1
+          fi
