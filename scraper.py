@@ -967,6 +967,7 @@ async def scrape_all_regions(
 
 if __name__ == "__main__":
     import sys
+    import os
 
     # Simple command line argument parsing
     # Usage: python scraper.py [region] [family]
@@ -975,11 +976,16 @@ if __name__ == "__main__":
 
     region = sys.argv[1] if len(sys.argv) > 1 else "us-south"
     family = sys.argv[2] if len(sys.argv) > 2 else "all"
+    
+    # Check for headless mode from environment variable
+    # Defaults to True for CI/CD environments
+    env_headless = os.getenv('HEADLESS', 'true').lower()
+    headless = env_headless in ['true', '1', 'yes']
 
     exit_code = asyncio.run(main(
         geography="na",
         region=region,
         family=family,
-        headless=False  # Set to True for production runs
+        headless=headless
     ))
     exit(exit_code)

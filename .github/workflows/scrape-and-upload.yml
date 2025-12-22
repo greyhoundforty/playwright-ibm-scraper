@@ -43,6 +43,7 @@ jobs:
           python scraper.py us-south all ibm_cloud_vpc_pricing.xlsx
         env:
           PYTHONUNBUFFERED: 1
+          HEADLESS: true
 
       - name: Verify VPC output file
         run: |
@@ -105,6 +106,7 @@ jobs:
           python scrape_all_k8s_use_cases.py
         env:
           PYTHONUNBUFFERED: 1
+          HEADLESS: true
 
       - name: Verify K8s output file
         run: |
