@@ -149,15 +149,54 @@ async def scrape_all_use_cases(headless: bool = False) -> Dict[str, Any]:
         Dictionary with all_nodes, deduplicated_nodes, and stats
     """
     async with async_playwright() as p:
-        logger.info("Launching browser...")
-        browser = await p.chromium.launch(headless=headless)
-        page = await browser.new_page()
+        # Try Chromium first, then fall back to Firefox if navigation fails
+        browser = None
+        context = None
+        page = None
+        last_error = None
+
+        for engine_name, engine in [("chromium", p.chromium), ("firefox", p.firefox)]:
+            try:
+                logger.info(f"Launching {engine_name}...")
+                launch_kwargs = {"headless": headless}
+                if engine_name == "chromium":
+                    launch_kwargs["args"] = [
+                        '--no-sandbox',
+                        '--disable-dev-shm-usage',
+                    ]
+                browser = await engine.launch(**launch_kwargs)
+                context = await browser.new_context(
+                    ignore_https_errors=True,
+                    user_agent=(
+                        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+                        'AppleWebKit/537.36 (KHTML, like Gecko) '
+                        'Chrome/120.0.0.0 Safari/537.36'
+                    ),
+                    viewport={'width': 1920, 'height': 1080},
+                )
+                page = await context.new_page()
+
+                # Navigate to pricing page
+                url = "https://cloud.ibm.com/containers/cluster-management/catalog/pricing"
+                logger.info(f"Navigating to {url}...")
+                await page.goto(url, wait_until="domcontentloaded", timeout=90000)
+                break
+            except Exception as nav_err:
+                last_error = nav_err
+                logger.warning(f"{engine_name} navigation failed ({nav_err}); trying next engine...")
+                try:
+                    if browser:
+                        await browser.close()
+                except Exception:
+                    pass
+                browser = None
+                context = None
+                page = None
+
+        if page is None:
+            raise last_error
 
         try:
-            # Navigate to pricing page
-            url = "https://cloud.ibm.com/containers/cluster-management/catalog/pricing"
-            logger.info(f"Navigating to {url}...")
-            await page.goto(url, wait_until="load", timeout=90000)
             await asyncio.sleep(5)
 
             # Scrape each use case
@@ -215,7 +254,12 @@ async def scrape_all_use_cases(headless: bool = False) -> Dict[str, Any]:
             }
 
         finally:
-            await browser.close()
+            try:
+                if context:
+                    await context.close()
+            finally:
+                if browser:
+                    await browser.close()
             logger.info("Browser closed")
 
 

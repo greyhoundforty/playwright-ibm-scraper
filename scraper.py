@@ -71,13 +71,52 @@ class IBMCloudPricingScraper:
             - 'operating_systems': Operating system pricing data
         """
         async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=self.headless)
-            page = await browser.new_page(viewport={'width': 1920, 'height': 1080})
+            # Try Chromium first, then fall back to Firefox if navigation fails
+            browser = None
+            context = None
+            page = None
+            last_error = None
+
+            for engine_name, engine in [("chromium", p.chromium), ("firefox", p.firefox)]:
+                try:
+                    logger.info(f"Launching {engine_name}...")
+                    launch_kwargs = {"headless": self.headless}
+                    if engine_name == "chromium":
+                        launch_kwargs["args"] = [
+                            '--no-sandbox',
+                            '--disable-dev-shm-usage',
+                        ]
+                    browser = await engine.launch(**launch_kwargs)
+                    context = await browser.new_context(
+                        ignore_https_errors=True,
+                        user_agent=(
+                            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+                            'AppleWebKit/537.36 (KHTML, like Gecko) '
+                            'Chrome/120.0.0.0 Safari/537.36'
+                        ),
+                        viewport={'width': 1920, 'height': 1080},
+                    )
+                    page = await context.new_page()
+
+                    logger.info(f"Navigating to {self.url}")
+                    await page.goto(self.url, wait_until="domcontentloaded", timeout=90000)
+                    break
+                except Exception as nav_err:
+                    last_error = nav_err
+                    logger.warning(f"{engine_name} navigation failed ({nav_err}); trying next engine...")
+                    try:
+                        if browser:
+                            await browser.close()
+                    except Exception:
+                        pass
+                    browser = None
+                    context = None
+                    page = None
+
+            if page is None:
+                raise last_error
 
             try:
-                logger.info(f"Navigating to {self.url}")
-                await page.goto(self.url, wait_until="load", timeout=60000)
-
                 # Wait for page to be interactive
                 await page.wait_for_load_state("domcontentloaded")
                 logger.info("Page loaded, waiting for dynamic content...")
@@ -171,7 +210,12 @@ class IBMCloudPricingScraper:
                 logger.info(f"Error screenshot saved: {error_screenshot}")
                 raise
             finally:
-                await browser.close()
+                try:
+                    if context:
+                        await context.close()
+                finally:
+                    if browser:
+                        await browser.close()
 
     async def _click_pricing_tab(self, page: Page):
         """Click on the Pricing tab."""
@@ -280,7 +324,7 @@ class IBMCloudPricingScraper:
         await page.evaluate("window.scrollTo(0, 0)")
         await asyncio.sleep(1)
 
-        data = await page.evaluate("""
+        data = await page.evaluate(r"""
             () => {
                 const profiles = [];
                 const additional = [];
@@ -480,7 +524,7 @@ class IBMCloudPricingScraper:
 
                                     // For profile items: Extract just the profile name (e.g., bx2-4x16, cxf-2x4)
                                     // Pattern: starts with letters/numbers, has format like prefix-vCPUxRAM
-                                    const profileMatch = cleanName.match(/^([a-z0-9]+-\d+x\d+)/i);
+                                    const profileMatch = cleanName.match(/^([a-z0-9]+-\\d+x\\d+)/i);
                                     if (profileMatch) {
                                         cleanName = profileMatch[1];
                                     } else {
@@ -569,7 +613,7 @@ class IBMCloudPricingScraper:
                             if (tableSection === 'profiles') {
                                 // Detect flex profiles: names ending with 'f-' followed by vCPUxRAM pattern
                                 // Examples: nxf-2x1, cxf-2x4, bxf-2x8, mxf-4x16, etc.
-                                if (item.name.match(/[a-z]+f-\d+x\d+$/i) && !item.family) {
+                                if (item.name.match(/[a-z]+f-\\d+x\\d+$/i) && !item.family) {
                                     item.family = 'Flex';
                                     console.log(`Detected flex profile: ${item.name}`);
                                 }
@@ -976,6 +1020,7 @@ if __name__ == "__main__":
 
     region = sys.argv[1] if len(sys.argv) > 1 else "us-south"
     family = sys.argv[2] if len(sys.argv) > 2 else "all"
+    output_file = sys.argv[3] if len(sys.argv) > 3 else "ibm_cloud_pricing.xlsx"
     
     # Check for headless mode from environment variable
     # Defaults to True for CI/CD environments
@@ -986,6 +1031,7 @@ if __name__ == "__main__":
         geography="na",
         region=region,
         family=family,
+        output_file=output_file,
         headless=headless
     ))
     exit(exit_code)

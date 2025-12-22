@@ -36,7 +36,9 @@ jobs:
       - name: Install Playwright browsers
         run: |
           playwright install chromium
+          playwright install firefox
           playwright install-deps chromium
+          playwright install-deps firefox
 
       - name: Run VPC scraper (us-south, all profiles)
         run: |
@@ -99,7 +101,9 @@ jobs:
       - name: Install Playwright browsers
         run: |
           playwright install chromium
+          playwright install firefox
           playwright install-deps chromium
+          playwright install-deps firefox
 
       - name: Run K8s scraper (all use cases)
         run: |
