@@ -251,8 +251,10 @@ class IBMCloudPricingScraper:
             logger.info(f"Selected geography: {geography}")
             await asyncio.sleep(2)  # Wait for region dropdown to update
         except Exception as e:
-            logger.error(f"Could not select geography '{geography}': {e}")
-            raise
+            # Geography selection is optional - page structure may have changed
+            # Region selection is what really matters
+            logger.warning(f"Could not select geography '{geography}': {e}")
+            logger.warning("Continuing without geography selection - region selection should be sufficient")
 
     async def _select_region(self, page: Page, region: str):
         """
