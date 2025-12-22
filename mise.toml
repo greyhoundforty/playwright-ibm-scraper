@@ -22,52 +22,52 @@ description = "Install pip packages"
 alias = "uvi"
 run = "uv pip install"
 
-[tasks."jj:status"]
-description = "Show working copy status (like 'git status')"
-alias = "jjs"
-run = "jj status"
+# VPC Pricing Scraper Tasks
+[tasks."scrape:vpc"]
+description = "Scrape VPC pricing for single region (default: us-south, all profiles)"
+alias = "vpc"
+run = "python scraper.py"
 
-[tasks."jj:log"]
-description = "Show commit history (like 'git log')"
-alias = "jjl"
-run = "jj log"
+[tasks."scrape:vpc-all-regions"]
+description = "Scrape VPC pricing for all North America regions"
+alias = "vpc-all"
+run = "python scrape_all_regions.py"
 
-[tasks."jj:diff"]
-description = "Show changes in working copy (like 'git diff')"
-alias = "jjd"
-run = "jj diff"
+[tasks."scrape:vpc-all-families"]
+description = "Scrape VPC pricing for all families in us-south region"
+alias = "vpc-fam"
+run = "python scrape_all_families.py"
 
-[tasks."jj:show"]
-description = "Show changes in current revision (like 'git show')"
-alias = "jjsh"
-run = "jj show"
+# Kubernetes/OpenShift Pricing Scraper Tasks
+[tasks."scrape:k8s"]
+description = "Scrape K8s worker node pricing for single use case (default: balanced)"
+alias = "k8s"
+run = "python k8s_scraper.py"
 
-[tasks."jj:new"]
-description = "Create a new change and start working on it (like starting a new commit)"
-alias = "jjn"
-run = "jj new"
+[tasks."scrape:k8s-all"]
+description = "Scrape K8s worker node pricing for all use cases with deduplication"
+alias = "k8s-all"
+run = "python scrape_all_k8s_use_cases.py"
 
-[tasks."jj:describe"]
-description = "Edit description of current change (like 'git commit -m')"
-alias = "jjdesc"
-run = "jj describe"
+# Cleanup Task
+[tasks."scrape:clean"]
+description = "Remove all previously generated xlsx files"
+alias = "scrape-c"
+run = """
+rm -f ibm_cloud_pricing*.xlsx ibm_cloud_k8s_pricing*.xlsx
+echo "✓ Removed all generated xlsx files"
+"""
 
-[tasks."jj:squash"]
-description = "Squash current change into parent (like 'git commit --amend')"
-alias = "jjsq"
-run = "jj squash"
+# Combined Scraping Tasks
+[tasks."scrape:all"]
+description = "Run all pricing scrapers (VPC all regions + K8s all use cases)"
+alias = "scrape-all"
+depends = ["scrape:clean", "scrape:vpc-all-regions", "scrape:k8s-all"]
 
-[tasks."jj:undo"]
-description = "Undo the last operation (like 'git reset' but safer)"
-alias = "jju"
-run = "jj undo"
-
-[tasks."jj:abandon"]
-description = "Abandon current change, keeping files (like 'git reset --soft')"
-alias = "jja"
-run = "jj abandon"
-
-[tasks."jj:restore"]
-description = "Restore files from a revision (like 'git checkout -- <file>')"
-alias = "jjr"
-run = "jj restore"
+[tasks."scrape:quick"]
+description = "Quick scrape - VPC us-south + K8s balanced (for testing)"
+alias = "scrape-q"
+run = """
+rm -f ibm_cloud_pricing.xlsx ibm_cloud_k8s_pricing.xlsx
+python scraper.py && python k8s_scraper.py
+"""
