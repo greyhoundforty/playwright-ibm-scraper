@@ -270,8 +270,10 @@ class IBMCloudPricingScraper:
             logger.info(f"Selected region: {region}")
             await asyncio.sleep(2)  # Wait for pricing data to load
         except Exception as e:
-            logger.error(f"Could not select region '{region}': {e}")
-            raise
+            # Region selection is optional - page structure may have changed
+            # Will use whatever region is selected by default
+            logger.warning(f"Could not select region '{region}': {e}")
+            logger.warning("Continuing with default region - pricing data may be for different region")
 
     async def _select_family(self, page: Page, family: str):
         """
@@ -288,8 +290,10 @@ class IBMCloudPricingScraper:
             logger.info(f"Selected family: {family}")
             await asyncio.sleep(2)  # Wait for table to update
         except Exception as e:
-            logger.error(f"Could not select family '{family}': {e}")
-            raise
+            # Family selection is optional - page structure may have changed
+            # Will use whatever family filter is selected by default
+            logger.warning(f"Could not select family '{family}': {e}")
+            logger.warning("Continuing with default family filter")
 
     async def _set_items_per_page(self, page: Page, count: int):
         """
@@ -615,7 +619,7 @@ class IBMCloudPricingScraper:
                             if (tableSection === 'profiles') {
                                 // Detect flex profiles: names ending with 'f-' followed by vCPUxRAM pattern
                                 // Examples: nxf-2x1, cxf-2x4, bxf-2x8, mxf-4x16, etc.
-                                if (item.name.match(/[a-z]+f-\\d+x\\d+$/i) && !item.family) {
+                                if (item.name.match(/[a-z]+f-\d+x\d+$/i) && !item.family) {
                                     item.family = 'Flex';
                                     console.log(`Detected flex profile: ${item.name}`);
                                 }
