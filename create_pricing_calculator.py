@@ -148,35 +148,38 @@ def create_vpc_calculator(sheet, profiles_df, os_df):
     sheet[f'D{row}'] = f'=IFERROR(INDEX(_VPC_Profiles!$H:$H,MATCH(B{row},_VPC_Profiles!$A:$A,0)),"")'
     sheet[f'E{row}'] = f'=IF(D{row}="","",VALUE(SUBSTITUTE(D{row},"$",""))*C{row})'
 
-    # Operating System
-    row = 6
-    sheet[f'A{row}'] = 'Operating System'
-    sheet[f'B{row}'] = ''  # Dropdown will be here
-    sheet[f'C{row}'] = ''  # Uses same qty as profile
-    sheet[f'D{row}'] = ''  # VLOOKUP formula
-    sheet[f'E{row}'] = ''  # vCPU * OS cost * qty
+    # Operating System (only add if OS data exists)
+    if len(os_df) > 0:
+        row = 6
+        sheet[f'A{row}'] = 'Operating System'
+        sheet[f'B{row}'] = ''  # Dropdown will be here
+        sheet[f'C{row}'] = ''  # Uses same qty as profile
+        sheet[f'D{row}'] = ''  # VLOOKUP formula
+        sheet[f'E{row}'] = ''  # vCPU * OS cost * qty
 
-    # Add OS dropdown
-    os_list = '"' + ','.join(os_df['name'].astype(str).tolist()[:30]) + '"'
-    dv_os = DataValidation(type="list", formula1=os_list, allow_blank=True)
-    dv_os.error = 'Please select a valid OS'
-    dv_os.errorTitle = 'Invalid OS'
-    sheet.add_data_validation(dv_os)
-    dv_os.add(f'B{row}')
+        # Add OS dropdown
+        os_list = '"' + ','.join(os_df['name'].astype(str).tolist()[:30]) + '"'
+        dv_os = DataValidation(type="list", formula1=os_list, allow_blank=True)
+        dv_os.error = 'Please select a valid OS'
+        dv_os.errorTitle = 'Invalid OS'
+        sheet.add_data_validation(dv_os)
+        dv_os.add(f'B{row}')
 
-    # Add VLOOKUP for OS price (per vCPU)
-    sheet[f'C{row}'] = f'=C5'  # Same quantity as profile
-    sheet[f'D{row}'] = f'=IFERROR(INDEX(_OS_Pricing!$C:$C,MATCH(B{row},_OS_Pricing!$A:$A,0)),"")'
+        # Add VLOOKUP for OS price (per vCPU)
+        sheet[f'C{row}'] = f'=C5'  # Same quantity as profile
+        sheet[f'D{row}'] = f'=IFERROR(INDEX(_OS_Pricing!$C:$C,MATCH(B{row},_OS_Pricing!$A:$A,0)),"")'
 
-    # Get vCPU count from profile
-    vcpu_lookup = f'IFERROR(INDEX(_VPC_Profiles!$C:$C,MATCH(B5,_VPC_Profiles!$A:$A,0)),0)'
-    sheet[f'E{row}'] = f'=IF(D{row}="","",VALUE(SUBSTITUTE(D{row},"$",""))*{vcpu_lookup}*C{row})'
+        # Get vCPU count from profile
+        vcpu_lookup = f'IFERROR(INDEX(_VPC_Profiles!$C:$C,MATCH(B5,_VPC_Profiles!$A:$A,0)),0)'
+        sheet[f'E{row}'] = f'=IF(D{row}="","",VALUE(SUBSTITUTE(D{row},"$",""))*{vcpu_lookup}*C{row})'
 
     # Total row
     row = 8
     sheet[f'A{row}'] = 'TOTAL'
     sheet[f'A{row}'].font = Font(bold=True, size=12)
-    sheet[f'E{row}'] = f'=SUM(E5:E6)'
+    # Sum profile and OS rows if OS exists, otherwise just profile
+    sum_range = 'E5:E6' if len(os_df) > 0 else 'E5:E5'
+    sheet[f'E{row}'] = f'=SUM({sum_range})'
     sheet[f'E{row}'].font = Font(bold=True, size=12)
     sheet[f'E{row}'].number_format = '$0.00'
 
@@ -204,7 +207,8 @@ def create_vpc_calculator(sheet, profiles_df, os_df):
         sheet[f'A{row + i}'] = instruction
 
     # Format currency cells
-    for r in [5, 6]:
+    rows_to_format = [5, 6] if len(os_df) > 0 else [5]
+    for r in rows_to_format:
         sheet[f'D{r}'].number_format = '$0.00'
         sheet[f'E{r}'].number_format = '$0.00'
 
