@@ -338,12 +338,40 @@ class IBMCloudPricingScraper:
                 const operating_systems = [];
                 const debugInfo = { sectionsFound: [], tablesFound: 0, rowsPerTable: [], totalRowsProcessed: 0, filteredOut: 0 };
 
+                // === PAGE STRUCTURE DEBUG LOGGING ===
+                console.log('='.repeat(80));
+                console.log('PAGE STRUCTURE DEBUG');
+                console.log('='.repeat(80));
+
+                // Log all headings
+                const allHeadings = document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]');
+                console.log(`\nFound ${allHeadings.length} headings:`);
+                allHeadings.forEach((h, i) => {
+                    const tag = h.tagName || h.getAttribute('role');
+                    const text = h.textContent.trim().substring(0, 80);
+                    console.log(`  ${i+1}. <${tag}> "${text}"`);
+                });
+
+                // Log all sections/divs with potential section indicators
+                const allSections = document.querySelectorAll('[class*="section"], [class*="Section"], [id*="section"], [data-section]');
+                console.log(`\nFound ${allSections.length} potential section containers:`);
+                Array.from(allSections).slice(0, 20).forEach((s, i) => {
+                    const text = s.textContent.substring(0, 100).replace(/\s+/g, ' ');
+                    console.log(`  ${i+1}. class="${s.className.substring(0, 50)}" id="${s.id}" text="${text}"`);
+                });
+
+                // Log all tables
+                const allTables = document.querySelectorAll('table, [role="table"]');
+                console.log(`\nFound ${allTables.length} tables total`);
+
+                console.log('='.repeat(80));
+
                 // Helper function to detect and split tiered pricing
                 function splitTieredPricing(item) {
                     const text = item.hourly_cost || '';
 
                     // Check if this looks like tiered pricing (multiple $ amounts)
-                    const priceMatches = text.match(/\\$\\d+\\.\\d+/g);
+                    const priceMatches = text.match(/\$\d+\.\d+/g);
                     if (!priceMatches || priceMatches.length <= 1) {
                         // Single price or no price - return as is
                         return [item];
@@ -351,7 +379,7 @@ class IBMCloudPricingScraper:
 
                     // Multiple prices detected - try to split into tiers
                     // Pattern: "$0.017 per vCPU for profile with 1-8 vCPUs$0.011 per vCPU for profile with 9-127 vCPUs..."
-                    const tierPattern = /(\\$\\d+\\.\\d+)\\s*([^$]+?)(?=\\$|$)/g;
+                    const tierPattern = /(\$\d+\.\d+)\s*([^$]+?)(?=\$|$)/g;
                     const tiers = [];
                     let match;
 
@@ -364,14 +392,14 @@ class IBMCloudPricingScraper:
                         let vcpuRange = '';
 
                         // Pattern 1: "with 1-8 vCPUs" or "with 9-127 vCPUs"
-                        const rangeMatch = description.match(/with\\s+(\\d+-\\d+)\\s*vCPUs?/i);
+                        const rangeMatch = description.match(/with\s+(\d+-\d+)\s*vCPUs?/i);
                         if (rangeMatch) {
                             vcpuRange = rangeMatch[1] + ' vCPUs';
                             tierLabel = ` (${vcpuRange})`;
                         }
                         // Pattern 2: "with more than 127 vCPUs" or "with more than 4 vCPUs"
                         else {
-                            const moreThanMatch = description.match(/more than\\s+(\\d+)\\s*vCPUs?/i);
+                            const moreThanMatch = description.match(/more than\s+(\d+)\s*vCPUs?/i);
                             if (moreThanMatch) {
                                 vcpuRange = moreThanMatch[1] + '+ vCPUs';
                                 tierLabel = ` (${vcpuRange})`;
@@ -380,10 +408,10 @@ class IBMCloudPricingScraper:
 
                         // Pattern 3: "with 1-2 vCPUs" or "with 3-4 vCPUs" (for SUSE instance-based)
                         if (!vcpuRange) {
-                            const instanceMatch = description.match(/instance\\s+with\\s+(\\d+-\\d+|more than \\d+)\\s*vCPUs?/i);
+                            const instanceMatch = description.match(/instance\s+with\s+(\d+-\d+|more than \d+)\s*vCPUs?/i);
                             if (instanceMatch) {
                                 vcpuRange = instanceMatch[1].includes('more than') ?
-                                    instanceMatch[1].match(/\\d+/)[0] + '+ vCPUs' :
+                                    instanceMatch[1].match(/\d+/)[0] + '+ vCPUs' :
                                     instanceMatch[1] + ' vCPUs';
                                 tierLabel = ` (${vcpuRange})`;
                             }
@@ -573,10 +601,38 @@ class IBMCloudPricingScraper:
                                 else if ((text.match(/\d+\s*(GB|TB)/i) || text.match(/SAN|Local/i)) && !item.storage) {
                                     item.storage = text;
                                 }
-                                // Hourly cost (contains $ and decimal like "$0.053")
+                                // Hourly cost - try multiple pricing formats
                                 // Store full text that might contain tiered pricing
-                                else if (text.match(/\\$\\d+\\.\\d+/) && !item.hourly_cost) {
-                                    item.hourly_cost = text;
+                                else if (!item.hourly_cost) {
+                                    let pricingMatched = false;
+
+                                    // Pattern 1: Standard "$0.053"
+                                    if (text.match(/\$\d+\.\d+/)) {
+                                        item.hourly_cost = text;
+                                        pricingMatched = true;
+                                        console.log(`[PRICING] Cell ${idx} matched $format: "${text.substring(0, 50)}"`);
+                                    }
+                                    // Pattern 2: "USD 0.053" or "0.053 USD"
+                                    else if (text.match(/USD\s*\d+\.\d+|\d+\.\d+\s*USD/i)) {
+                                        item.hourly_cost = text;
+                                        pricingMatched = true;
+                                        console.log(`[PRICING] Cell ${idx} matched USD format: "${text.substring(0, 50)}"`);
+                                    }
+                                    // Pattern 3: Just decimal number in later columns (likely cost)
+                                    else if (idx >= 6 && text.match(/^\d+\.\d+$/)) {
+                                        item.hourly_cost = '$' + text;
+                                        pricingMatched = true;
+                                        console.log(`[PRICING] Cell ${idx} matched decimal-only: "${text}" -> "$${text}"`);
+                                    }
+
+                                    // Also check element attributes for pricing data
+                                    const priceAttr = cells[idx].getAttribute('data-cost') ||
+                                                     cells[idx].getAttribute('aria-label') ||
+                                                     cells[idx].getAttribute('data-price');
+                                    if (!pricingMatched && priceAttr && priceAttr.match(/\$\d+\.\d+|\d+\.\d+/)) {
+                                        item.hourly_cost = priceAttr;
+                                        console.log(`[PRICING] Cell ${idx} found in attribute: "${priceAttr}"`);
+                                    }
                                 }
                                 // Family (contains text like "Balanced", "Compute", "Memory", etc.)
                                 else if (text.match(/Balanced|Compute|Memory|Storage|GPU/i) && !item.family) {
@@ -622,6 +678,26 @@ class IBMCloudPricingScraper:
                                 if (item.name.match(/[a-z]+f-\d+x\d+$/i) && !item.family) {
                                     item.family = 'Flex';
                                     console.log(`Detected flex profile: ${item.name}`);
+                                }
+
+                                // Detect family from profile name prefix (if not already set)
+                                // Patterns handle variants: bx2, bx2a, bx2d, bx3d, bx3dc, cx3dc, etc.
+                                if (!item.family) {
+                                    if (item.name.match(/^bx[23][adc]*-/i)) {
+                                        item.family = 'Balanced';
+                                    } else if (item.name.match(/^cx[23][adc]*-/i)) {
+                                        item.family = 'Compute';
+                                    } else if (item.name.match(/^mx[23][adc]*-/i)) {
+                                        item.family = 'Memory';
+                                    } else if (item.name.match(/^gx[23][adc]*-/i)) {
+                                        item.family = 'GPU';
+                                    } else if (item.name.match(/^ox[2][adc]*-/i)) {
+                                        item.family = 'Storage Optimized';
+                                    } else if (item.name.match(/^ux[23][adc]*-/i)) {
+                                        item.family = 'Ultra High Memory';
+                                    } else if (item.name.match(/^vx[23][adc]*-/i)) {
+                                        item.family = 'Very High Memory';
+                                    }
                                 }
 
                                 profiles.push(item);
